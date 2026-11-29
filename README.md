@@ -16,7 +16,9 @@ A Space Engineers client plugin (Pulsar). It draws a suit readout panel on the H
 Made for the Sigma Draconis Expanse 2 server, and it works on any world. See [IN-GAME-TESTS.md](IN-GAME-TESTS.md) for what has and has not been checked in game.
 
 ## Install
-Until the plugin is on Pulsar's PluginHub, build it yourself: see [Build / deploy](#build--deploy).
+Enable **Protogen Systems Suit HUD** in Pulsar's plugin list once it is on the PluginHub. Until then, build it yourself: see [Build / deploy](#build--deploy).
+
+Found a bug? Report it at https://github.com/DrummDrumm/ProtogenSuitHud/issues.
 
 ## Use
 - The panel sits in the bottom right corner while you walk or fly the suit. Untick **Only on foot** in the settings to keep it in a seat or cockpit; the speed is then the ship's.
