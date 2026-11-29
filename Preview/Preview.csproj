@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Draws the panel with GDI+ into PNG files, to check the layout without the game. Not part of the plugin. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <RootNamespace>ProtogenSuitHud</RootNamespace>
+    <AssemblyName>SuitHudPreview</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\ClientPlugin\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+</Project>

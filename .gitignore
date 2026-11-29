@@ -1,0 +1,7 @@
+bin/
+obj/
+artifacts/
+.vs/
+*.log
+*.user
+Krafs.Publicizer.*.log
