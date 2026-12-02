@@ -22,7 +22,8 @@ Found a bug? Report it at https://github.com/DrummDrumm/ProtogenSuitHud/issues.
 
 ## Use
 - The panel sits in the bottom right corner while you walk or fly the suit. Untick **Only on foot** in the settings to keep it in a seat or cockpit; the speed is then the ship's.
-- If the panel is missing, open the settings: the line at the right of the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character).
+- If the panel is missing, open the settings: the line at the right of the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character, an EMP).
+- While an EMP scrambles the HUD (your suit, or the grid you sit on, is disrupted), the panel goes and the game's own suit HUD is back with its scrambled readings. The panel returns when the EMP wears off.
 - **Background** on: a dark plate behind the panel. Off: the panel is drawn straight over the game view.
 - A level under 10 % turns its row yellow, and a warning blinks in its bar.
 - On SDX2 the propellant row reads **H2O** (the suit's Water gas). Elsewhere it reads **H2**.
@@ -35,7 +36,7 @@ Found a bug? Report it at https://github.com/DrummDrumm/ProtogenSuitHud/issues.
 | Ctrl+Shift+= | next style |
 | hold Ctrl+Alt | the mouse cursor: click a tab to show it, or a switch (gauge, reticle and strip styles) to flip it; drag the panel to move it, mouse wheel to resize it, right click to hide it; let go to return to the game. This key is shared by all the Protogen Systems plugins and can be changed, also to a side mouse button |
 
-Change these on the settings window's **Keys** tab: click a key's button, then press the new key with Ctrl, Alt or Shift held (Esc cancels, Delete clears it). The **Mouse cursor key** button there sets the key held for the cursor: press a key or a side mouse button, or hold modifiers and let go. The `'` and `=` keys are the defaults because the game binds nothing to them: its own controls fire whatever modifiers are held, so a key the game also uses triggers both. These are the plugin's own keys; the suit's keys (helmet, jetpack and so on) are set in the game's controls, and the panels show whatever is bound there.
+Change these on the settings window's **Keys** tab: click a key's button, then press the new key with Ctrl, Alt or Shift held (Esc cancels, Delete clears it). The **Mouse cursor key** button there sets the key held for the cursor: press a key or a side mouse button, or hold modifiers and let go. The `'` and `=` keys are the defaults because the game binds nothing to them: its own controls fire whatever modifiers are held, so a key the game also uses triggers both. While Ctrl+Alt brings up the cursor, the game's own Ctrl+Alt+mouse wheel (your character's turning speed) does not reach the game; set another cursor key if you use it. These are the plugin's own keys; the suit's keys (helmet, jetpack and so on) are set in the game's controls, and the panels show whatever is bound there.
 
 The settings window has three tabs, **Settings**, **Keys** and **Help** (what each style shows). Settings: on/off, style, background, only on foot, hide with the game's HUD, hide the game's suit HUD, tab, size, opacity and position. They are saved in `%AppData%\SpaceEngineers\Storage\ProtogenSuitHud.ini`.
 
@@ -129,8 +130,9 @@ Your speed in m/s is at the top left. Then the icons, lit when on and dim when o
 - `ClientPlugin/Core/RedPanel.cs` draws the red style in 600 x 280 units. Its fixed line work (outlines, glow, plates) is painted once by `Raster.cs` into one mask per colour and tinted when drawn; the readings are drawn live over it.
 - `ClientPlugin/Core/DeckPanel.cs`, `GaugePanel.cs`, `ReticlePanel.cs` and `StripPanel.cs` draw the other styles the same way. Ring segments are baked as small masks, because the canvas draws only rectangles, text and tinted pictures.
 - `ClientPlugin/Core/SuitArt.cs` makes the icons and the bars' static in code and writes them as PNG files to `%AppData%\SpaceEngineers\Storage\ProtogenSuitHud` on first load.
-- `ClientPlugin/SuitReader.cs` reads your character ten times a second: the same values the game's own suit HUD shows.
+- `ClientPlugin/SuitReader.cs` reads your character ten times a second: the values the game's own suit HUD shows when nothing scrambles it.
 - The plugin only reads and draws. Nothing is sent to the server.
+- The panel reads the suit directly, so it is not drawn while the game scrambles the HUD's readings (`MyHudEmpDistortion.IsActive`); the game's suit HUD is then left as it is.
 - While the panel shows, the game's own suit HUD is not drawn: the four bars (health, suit power, oxygen, propellant), the speed dial, state icons and their key hints, the "Cycle HUD" hint (the key still works), gravity dial and the air, temperature and gravity lines under the toolbar, and on foot the dampeners too (in a seat they are the ship's and stay). The draw of those HUD parts is skipped; the HUD definition isn't changed, so they are back when the panel goes. The toolbar, inventory bar, build hints and warnings stay.
 - What to hide is worked out from what each HUD element reads (its stat and the stats in its show condition), not from where it sits, so it fits the game's HUD and a mod's or server's own HUD definition alike. A block made only of suit elements is skipped whole; in a mixed block only the suit elements are left out. A mod's own suit stat (any `player_` stat) counts as a suit level.
 - The panels also follow the world: the propellant reads H2O when the suit carries Water and H2 otherwise, and food and radiation rows appear only when the world has those stats.

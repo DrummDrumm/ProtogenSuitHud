@@ -12,7 +12,7 @@ using VRage.Utils;
 
 namespace ProtogenSuitHud;
 
-/// <summary>Reads your character's suit: the same values the game's own suit HUD shows. Read only.</summary>
+/// <summary>Reads your character's suit: the values the game's own suit HUD shows when nothing scrambles it. Read only.</summary>
 internal static class SuitReader
 {
     private static readonly MyDefinitionId WaterId = new MyDefinitionId(typeof(MyObjectBuilder_GasProperties), "Water");

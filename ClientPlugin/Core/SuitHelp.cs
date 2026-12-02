@@ -105,7 +105,9 @@ public static class SuitHelp
             "This is worked out from what each HUD element reads, so it\n" +
             "also fits a mod's or a server's own HUD layout.\n" +
             "The toolbar, inventory bar and build hints stay. Everything\n" +
-            "comes back when the panel is hidden or turned off." },
+            "comes back when the panel is hidden or turned off.\n" +
+            "While an EMP scrambles the HUD the panel goes, and the\n" +
+            "game's suit HUD is back with its scrambled readings." },
         new[] { "Settings file",
             "Saved in Storage\\ProtogenSuitHud.ini in the Space Engineers\n" +
             "user folder. Defaults (Settings tab) resets everything,\n" +

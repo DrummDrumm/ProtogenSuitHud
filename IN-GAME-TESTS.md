@@ -11,6 +11,7 @@ Checked with the preview tool only, still to be run in game:
 - [ ] Each of the six styles on foot, with and without its background, at several sizes.
 - [ ] A level under 10 %: the warning in each style (blinking row, red ring, red lights along the route strip's foot).
 - [ ] Keys tab: rebind each hotkey, clear one, put the defaults back; the keys work after a restart.
+- [ ] EMP: while the game scrambles the HUD, the panel goes and the game's own suit HUD shows (scrambled); the panel is back when it ends. The settings' status line says "an EMP is scrambling the HUD".
 - [ ] Gauge, reticle and strip styles: click each switch (helmet, jetpack, dampeners, antenna, lights) with the cursor held.
 
 ## Shared mouse cursor (added 2026-11-28)

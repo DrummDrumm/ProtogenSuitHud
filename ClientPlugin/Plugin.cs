@@ -218,11 +218,33 @@ public class Plugin : IPlugin
             if (MySession.Static == null) return "no world is loaded";
             if (state == null) return "you have no living character";
             if (MyHud.CutsceneHud) return "a cutscene is playing";
+            if (EmpScramble) return "an EMP is scrambling the HUD";
             if (s.HideWithGameHud && (!MyHud.IsVisible || MyHud.MinimalHud || MyHud.IsHudMinimal)) return "the game's HUD is hidden or minimal";
             if (s.OnFootOnly && !(MySession.Static.ControlledEntity is MyCharacter)) return "you are in a seat and \"Only on foot\" is on";
             return null;
         }
     }
+
+    private static bool noEmpCheck;
+
+    /// <summary>
+    /// True while the game scrambles the HUD's readings (an EMP on your suit or the grid you sit on). The panel reads
+    /// the suit directly, so it would show the true values: it goes instead, and with it the hiding of the game's own
+    /// suit HUD, which then shows its scrambled readings as for any other player.
+    /// </summary>
+    internal static bool EmpScramble
+    {
+        get
+        {
+            if (noEmpCheck) return false;
+            try { return EmpActive(); }
+            // a game version from before the EMP effect has no such class
+            catch (Exception e) when (e is TypeLoadException || e is MissingMemberException) { noEmpCheck = true; return false; }
+        }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static bool EmpActive() => MyHudEmpDistortion.IsActive;
 
     /// <summary>Draws the panel (from the game screen's Draw).</summary>
     internal static void Draw()
