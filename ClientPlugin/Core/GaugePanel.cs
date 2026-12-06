@@ -133,11 +133,12 @@ public static class GaugePanel
             float y = SwY + i * SwStep;
             bool lit = on[i], over = i == HoverSwitch;
             if (over) Box(SwX0, y - 2, SwX1, y + 20, DimSw.Fade(0.6f));
-            Box(22, y, 26, y + 18, lit ? Red : RedDim);
-            Icon(SwitchIcons[i], 42, y + 9, 18, lit ? White : Grey);
-            Label(SwitchNames[i], 58, y + 9.5f, 8, lit ? White : Grey, Align.Left, 86);
+            bool alert = s.DampAlert && i == 2;
+            Box(22, y, 26, y + 18, alert ? SuitPanel.Alert(time) : lit ? Red : RedDim);
+            Icon(SwitchIcons[i], 42, y + 9, 18, alert ? SuitPanel.Alert(time) : lit ? White : Grey);
+            Label(SwitchNames[i], 58, y + 9.5f, 8, alert ? SuitPanel.Alert(time) : lit ? White : Grey, Align.Left, 86);
             // the toggle: a pill, its knob at the right when on
-            var pill = lit ? Cyan : DimSw;
+            var pill = alert ? SuitPanel.Alert(time) : lit ? Cyan : DimSw;
             Disc(158, y + 9, 16, pill); Disc(178, y + 9, 16, pill); Box(158, y + 1, 178, y + 17, pill);
             Disc(lit ? 177 : 159, y + 9, 12, lit ? White : Grey);
             if (!string.IsNullOrEmpty(key[i]) && key[i].Length <= 3)

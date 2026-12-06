@@ -320,7 +320,7 @@ internal static class GamePlayDrawPatch
 /// - always: the suit's levels (any "player_" stat: health, energy, oxygen, hydrogen, food, bottles, a mod's own),
 ///   the suit's states (helmet, jetpack, boots, antenna, light, radiation), speed, the air and temperature outside,
 ///   and gravity: the panel shows all of these in a seat too (the speed is then the ship's);
-/// - on foot only: dampeners (in a seat they are the ship's, which the panel does not show).
+/// - dampeners too: on foot the suit's, in a seat the ship's, which the panel then shows.
 /// A block whose elements are all suit elements (plus plain decoration) is not drawn at all. In a mixed block (the
 /// game puts air, temperature and gravity in the toolbar's block) only the suit elements are taken out for the draw
 /// and put back after it. A block with a suffocation warning is left alone, and so is anything about your inventory.
@@ -347,7 +347,7 @@ internal static class GameSuitBarsPatch
         { "player_inventory_capacity", "player_inventory_full", "player_suffocating" };
     private static readonly System.Collections.Generic.HashSet<string> Shown = new System.Collections.Generic.HashSet<string>
         { "controlled_speed", "artificial_gravity", "natural_gravity" };
-    private const string Dampeners = "controlled_dampeners";
+    private const string Dampeners = "controlled_dampeners", WaterLetter = "h2o_hack";
 
     private static bool Prefix(System.Collections.IList ___m_bindings, out object[] __state)
     {
@@ -401,7 +401,7 @@ internal static class GameSuitBarsPatch
     private static bool IsSuit(string id, bool foot)
     {
         if (NotSuit.Contains(id)) return false;
-        if (id == Dampeners) return foot;
+        if (id == Dampeners) return true;      // in a seat the panel shows the ship's
         return Shown.Contains(id) || id.StartsWith("environment_", StringComparison.Ordinal) || id.StartsWith("player_", StringComparison.Ordinal);
     }
 
@@ -421,6 +421,7 @@ internal static class GameSuitBarsPatch
     {
         int n = bindings.Count;
         var all = new object[n];
+        var styles = new MyObjectBuilder_StatVisualStyle[n];
         var stats = new System.Collections.Generic.List<string>[n];
         var look = new int[n];
         var others = new System.Collections.Generic.HashSet<string>();
@@ -432,6 +433,7 @@ internal static class GameSuitBarsPatch
             var st = styleField?.GetValue(b) as MyObjectBuilder_StatVisualStyle;
             var list = stats[i] = new System.Collections.Generic.List<string>();
             if (st == null) continue;
+            styles[i] = st;
             Add(st.StatId.String, list);
             Stats(st.VisibleCondition, list);
             Stats(st.BlinkCondition, list);
@@ -446,13 +448,32 @@ internal static class GameSuitBarsPatch
             if (warning) continue;
             bool foot = mode == 1, other = false;
             var kept = new System.Collections.Generic.List<object>(n);
+            var suits = new bool[n];
             for (int i = 0; i < n; i++)
             {
                 bool suit = stats[i].Count > 0;
                 foreach (var id in stats[i]) if (!IsSuit(id, foot)) { suit = false; if (foot) others.Add(id); }
-                if (look[i] == 1 || (foot && look[i] == 2)) suit = true;
-                if (stats[i].Count > 0 && !suit) other = true;
-                if (!suit) kept.Add(all[i]);
+                if (look[i] != 0) suit = true;
+                suits[i] = suit;
+            }
+            // SDX2 turns an H2 icon into "H2O" by adding an "O" beside it as an element of its own: it goes with its icon
+            for (int i = 0; i < n; i++)
+            {
+                if (styles[i] == null || styles[i].StatId.String != WaterLetter) continue;
+                int icon = -1;
+                float best = float.MaxValue;
+                for (int j = 0; j < n; j++)
+                {
+                    if (j == i || !(styles[j] is MyObjectBuilder_ImageStatVisualStyle)) continue;
+                    float d = (styles[j].OffsetPx - styles[i].OffsetPx).LengthSquared();
+                    if (d < best) { best = d; icon = j; }
+                }
+                if (icon >= 0) suits[i] = suits[icon];
+            }
+            for (int i = 0; i < n; i++)
+            {
+                if (stats[i].Count > 0 && !suits[i]) other = true;
+                if (!suits[i]) kept.Add(all[i]);
             }
             if (kept.Count == n) continue;                       // nothing of the suit's here
             if (!other) plan.HideAll = true; else plan.Kept = kept.ToArray();

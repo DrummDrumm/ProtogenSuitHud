@@ -260,9 +260,11 @@ public static class RedPanel
         for (int i = 0; i < lamp.Length; i++)
         {
             float x = 396 + i % 3 * 53, y = 162 + i / 3 * 26;
-            if (lit[i]) Box(x, y, x + 47, y + 20, Red); else Outline(x, y, x + 47, y + 20, RedDim, Px(1.2f));
+            bool alert = s.DampAlert && i == 2;      // this panel is red already: the lamp flashes amber
+            if (alert) { if (blink) Box(x, y, x + 47, y + 20, Amber); else Outline(x, y, x + 47, y + 20, Amber, Px(1.2f)); }
+            else if (lit[i]) Box(x, y, x + 47, y + 20, Red); else Outline(x, y, x + 47, y + 20, RedDim, Px(1.2f));
             bool keyed = !string.IsNullOrEmpty(key[i]) && key[i].Length <= 3;
-            Label(lamp[i], x + (keyed ? 18.5f : 23.5f), y + 10.5f, 8, lit[i] ? PaleHi : RedDim, Align.Center, keyed ? 28 : 0);
+            Label(lamp[i], x + (keyed ? 18.5f : 23.5f), y + 10.5f, 8, alert ? (blink ? Ink : Amber) : lit[i] ? PaleHi : RedDim, Align.Center, keyed ? 28 : 0);
             // the key that switches it, at the lamp's right end
             if (keyed) { VLine(x + 34, y + 3, y + 17, lit[i] ? Ink : RedDim, Px(1)); Label(key[i], x + 40.5f, y + 10.5f, 7.5f, lit[i] ? White : Amber, Align.Center, 11); }
         }

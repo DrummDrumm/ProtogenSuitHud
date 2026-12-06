@@ -196,10 +196,11 @@ public static class StripPanel
             float x0 = SwX + i % 2 * SwStepX, y0 = SwY + i / 2 * SwStepY;
             bool lit = on[i], over = i == GaugePanel.HoverSwitch && i < GaugePanel.Clickable;
             if (over) Box(x0, y0, x0 + SwW, y0 + SwH, Off.Fade(0.6f));
-            Brackets(x0, y0, x0 + SwW, y0 + SwH, lit ? Accent : Grid, 5, 1.4f);
-            Icon(SwitchIcons[i], x0 + 15, y0 + 15, 20, lit ? Text : Plan);
-            Label(SwitchNames[i], x0 + 28, y0 + 15.5f, 7, lit ? Text : Plan);
-            var pill = lit ? Trim : Off;
+            bool alert = s.DampAlert && i == 2;
+            Brackets(x0, y0, x0 + SwW, y0 + SwH, alert ? SuitPanel.Alert(time) : lit ? Accent : Grid, 5, 1.4f);
+            Icon(SwitchIcons[i], x0 + 15, y0 + 15, 20, alert ? SuitPanel.Alert(time) : lit ? Text : Plan);
+            Label(SwitchNames[i], x0 + 28, y0 + 15.5f, 7, alert ? SuitPanel.Alert(time) : lit ? Text : Plan);
+            var pill = alert ? SuitPanel.Alert(time) : lit ? Trim : Off;
             Disc(x0 + 13.5f, y0 + 33.5f, 11, pill); Disc(x0 + 28.5f, y0 + 33.5f, 11, pill); Box(x0 + 13.5f, y0 + 28, x0 + 28.5f, y0 + 39, pill);
             Disc(lit ? x0 + 28.5f : x0 + 13.5f, y0 + 33.5f, 7.5f, lit ? Ink : Dim);
             if (!string.IsNullOrEmpty(key[i]) && key[i].Length <= 3)

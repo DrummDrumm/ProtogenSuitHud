@@ -227,12 +227,13 @@ public static class ReticlePanel
             float y = SwY + i * SwStep;
             bool lit = on[i], over = i == GaugePanel.HoverSwitch && i < GaugePanel.Clickable;
             if (over) Box(SwX0, y - 4, SwX1, y + 32, Teal.Fade(0.45f));
-            Icon(SwitchIcons[i], 36, y + 13, 22, lit ? Cyan : Plan);
-            Label(SwitchNames[i], 52, y + 5, 6.5f, lit ? Text : Plan, Align.Left, 82);
-            var pill = lit ? Cyan : Off;
+            bool alert = s.DampAlert && i == 2;
+            Icon(SwitchIcons[i], 36, y + 13, 22, alert ? SuitPanel.Alert(time) : lit ? Cyan : Plan);
+            Label(SwitchNames[i], 52, y + 5, 6.5f, alert ? SuitPanel.Alert(time) : lit ? Text : Plan, Align.Left, 82);
+            var pill = alert ? SuitPanel.Alert(time) : lit ? Cyan : Off;
             Disc(58.5f, y + 19.5f, 13, pill); Disc(75.5f, y + 19.5f, 13, pill); Box(58.5f, y + 13, 75.5f, y + 26, pill);
             Disc(lit ? 75.5f : 58.5f, y + 19.5f, 9, lit ? Bg.Fade(1) : Dim);
-            Label(lit ? "ON" : "OFF", 88, y + 20, 6, lit ? Mag : Plan);
+            Label(lit ? "ON" : "OFF", 88, y + 20, 6, alert ? SuitPanel.Alert(time) : lit ? Mag : Plan);
             if (!string.IsNullOrEmpty(key[i]) && key[i].Length <= 3)
             {
                 Brackets(142, y + 6, 158, y + 22, Grid, 16, 0.8f);

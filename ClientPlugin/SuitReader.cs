@@ -88,8 +88,16 @@ internal static class SuitReader
         s.Gravity = (MyGravityProviderSystem.CalculateNaturalGravityInPoint(p) + MyGravityProviderSystem.CalculateArtificialGravityInPoint(p)).Length() / 9.81f;
         try
         {
-            var top = MySession.Static?.ControlledEntity?.Entity?.GetTopMostParent() ?? ch;
-            if (top?.Physics != null) s.Speed = top.Physics.LinearVelocity.Length();
+            var controlled = MySession.Static?.ControlledEntity;
+            var top = controlled?.Entity?.GetTopMostParent() ?? ch;
+            if (top is VRage.Game.ModAPI.IMyCubeGrid grid)
+            {
+                // in a seat: the ship's true speed, and the ship's dampeners
+                s.Speed = (float)TrueVelocity.Of(grid).Length();
+                s.Dampeners = controlled.EnabledDamping;
+                s.DampAlert = !s.Dampeners;
+            }
+            else if (top?.Physics != null) s.Speed = top.Physics.LinearVelocity.Length();
         }
         catch { }
         var input = MyInput.Static;
@@ -109,5 +117,51 @@ internal static class SuitReader
         if (res == null) return false;
         foreach (var r in res) if (r.Id == WaterId) return true;
         return false;
+    }
+}
+
+/// <summary>
+/// A ship's true velocity. On SDX2 the Flip and Burn mod (workshop 2832248541) holds a grid's physics velocity at the world
+/// speed limit and keeps the real, faster velocity itself, so the physics reads 1000 m/s at 47 km/s. Its public mod API
+/// (mod-message channel 9806650: send "init", the reply is a Dictionary&lt;string, Delegate&gt; with "GetVelocity") gives
+/// the real one; elsewhere, or until it answers, the physics velocity. Read only, client side.
+/// </summary>
+internal static class TrueVelocity
+{
+    private const long Channel = 9806650;
+    private static object session;
+    private static VRage.Game.ModAPI.IMyUtilities utilities;
+    private static Func<VRage.Game.ModAPI.IMyCubeGrid, VRageMath.Vector3D> getVelocity;
+
+    public static VRageMath.Vector3D Of(VRage.Game.ModAPI.IMyCubeGrid grid)
+    {
+        if (grid == null) return VRageMath.Vector3D.Zero;
+        Hook();
+        try { if (getVelocity != null) return getVelocity(grid); } catch { }
+        return grid.Physics?.LinearVelocity ?? VRageMath.Vector3D.Zero;
+    }
+
+    /// <summary>Asks Flip and Burn for its API once per world (a new world drops the old one's).</summary>
+    private static void Hook()
+    {
+        var s = MySession.Static;
+        if (s == session) return;
+        try { utilities?.UnregisterMessageHandler(Channel, OnMessage); } catch { }
+        session = s; utilities = null; getVelocity = null;
+        var u = Sandbox.ModAPI.MyAPIGateway.Utilities;
+        if (s == null || u == null) return;
+        try
+        {
+            u.RegisterMessageHandler(Channel, OnMessage);
+            utilities = u;
+            u.SendModMessage(Channel, "init");
+        }
+        catch { }
+    }
+
+    private static void OnMessage(object obj)
+    {
+        if (getVelocity == null && obj is System.Collections.Generic.Dictionary<string, Delegate> d && d.TryGetValue("GetVelocity", out var v))
+            getVelocity = v as Func<VRage.Game.ModAPI.IMyCubeGrid, VRageMath.Vector3D>;
     }
 }

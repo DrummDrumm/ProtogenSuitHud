@@ -140,7 +140,7 @@ public static class DeckPanel
         for (int i = 0; i < icons.Count; i++)
         {
             float cx = 232 + i * 50;
-            var col = icons[i].Value ? Cyan : Dim;
+            var col = s.DampAlert && i == SuitPanel.DampIcon ? SuitPanel.Alert(time) : icons[i].Value ? Cyan : Dim;
             Icon(icons[i].Key, cx, 362, 30, col);
             string key = SuitPanel.IconKey(s, i);
             if (!string.IsNullOrEmpty(key) && key.Length <= 3) Label(key, cx + 15, 349, 8, col, Align.Left);

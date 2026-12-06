@@ -33,6 +33,8 @@ public sealed class SuitState
     /// <summary>The jetpack burns water (SDX2), not hydrogen.</summary>
     public bool Water;
     public bool Helmet, Lights, Jetpack, Dampeners, Magboots, Broadcasting;
+    /// <summary>In a seat with the ship's dampeners off: every style shows its dampeners mark in blinking red.</summary>
+    public bool DampAlert;
     /// <summary>The keys that switch them, as the game names them ("J"), or empty when not bound.</summary>
     public string KeyHelmet = "", KeyJetpack = "", KeyDampers = "", KeyAntenna = "", KeyLights = "";
     /// <summary>Oxygen in the air outside the suit.</summary>
@@ -153,6 +155,11 @@ public static class SuitPanel
         return v.ToString(v < 99.995f ? "0.00" : v < 999.95f ? "0.0" : "0", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>The colour of an alert mark (the ship's dampeners off): red, blinking between bright and dim.</summary>
+    internal static Col Alert(double time) => (long)Math.Floor(time / 0.48) % 2 == 0 ? new Col(255, 48, 48) : new Col(255, 48, 48, 130);
+    /// <summary>The icon row's place of the dampeners.</summary>
+    internal const int DampIcon = 2;
+
     /// <summary>The icon row (right of the speed readout), left to right: picture and whether it is lit.</summary>
     internal static void Icons(SuitState s, List<KeyValuePair<string, bool>> into)
     {
@@ -203,10 +210,11 @@ public static class SuitPanel
         for (int i = 0; i < icons.Count; i++)
         {
             float x = 220 + i * 44, y = 24, half = 16 * k;
-            c.Image(icons[i].Key, X(x) - half, Y(y) - half, half * 2, half * 2, O(icons[i].Value ? Cyan : Dim.Fade(0.75f)));
+            bool alert = s.DampAlert && i == DampIcon;
+            c.Image(icons[i].Key, X(x) - half, Y(y) - half, half * 2, half * 2, O(alert ? Alert(time) : icons[i].Value ? Cyan : Dim.Fade(0.75f)));
             // the key that switches it, small at the icon's top right
             string key = IconKey(s, i);
-            if (!string.IsNullOrEmpty(key) && key.Length <= 3) c.Text(key, X(x + 16), Y(11), 11 * k, O(icons[i].Value ? Cyan : Dim), Align.Left);
+            if (!string.IsNullOrEmpty(key) && key.Length <= 3) c.Text(key, X(x + 16), Y(11), 11 * k, O(alert ? Alert(time) : icons[i].Value ? Cyan : Dim), Align.Left);
         }
 
         // ---- tabs

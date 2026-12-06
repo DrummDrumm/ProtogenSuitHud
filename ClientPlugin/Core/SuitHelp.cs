@@ -100,8 +100,8 @@ public static class SuitHelp
             "the panel shows: the health, suit power, oxygen and propellant\n" +
             "bars, the speed dial, state icons and their key hints, the\n" +
             "Cycle HUD hint (Tab still cycles), gravity dial and the air,\n" +
-            "temperature and gravity lines. On foot the dampeners too;\n" +
-            "in a seat they are the ship's, so they stay.\n" +
+            "temperature and gravity lines, and the dampeners. In a seat\n" +
+            "the panel shows the ship's speed and the ship's dampeners.\n" +
             "This is worked out from what each HUD element reads, so it\n" +
             "also fits a mod's or a server's own HUD layout.\n" +
             "The toolbar, inventory bar and build hints stay. Everything\n" +
