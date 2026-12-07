@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using Sandbox;
 using Sandbox.Graphics;
@@ -19,7 +19,9 @@ internal sealed class SettingsScreen : MyGuiScreenBase
     private const float RowH = 0.036f, TallRowH = 0.045f, W = 0.52f, H = 0.96f, SliderW = 0.15f;
     private const float MinBack = 0.96f;
     private static SettingsScreen open;
-    private static readonly GameCanvas previewCanvas = new GameCanvas();
+    private static readonly GameCanvas previewCanvas = new GameCanvas(), mapCanvas = new GameCanvas();
+    /// <summary>The preview shows the whole screen, with the other plugins' HUD panels (kept while the game runs).</summary>
+    private static bool wholeScreen = true;
     private static readonly SuitState sample = new SuitState
     {
         Oxygen = 0.03f, Fuel = 0.89f, Power = 0.26f, Health = 0.72f, Water = true, Helmet = true, Jetpack = true, Dampeners = true,
@@ -76,7 +78,8 @@ internal sealed class SettingsScreen : MyGuiScreenBase
             int p = i;
             Controls.Add(new MyGuiControlButton(new Vector2(-W / 2 + 0.03f + tabW * i + tabW / 2, top), text: new StringBuilder(Pages[i]),
                 originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP, onButtonClick: b => { page = p; RecreateControls(false); })
-                { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(tabW - 0.006f, 0.04f), Checked = i == page });
+                // no keyboard focus: the first tab would keep it, and look picked whichever tab is open
+                { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(tabW - 0.006f, 0.04f), Checked = i == page, CanHaveFocus = false });
         }
         y = top + 0.04f + 0.03f;
         float bottom = H / 2 - 0.025f;
@@ -121,8 +124,10 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         Slider("Opacity", s.Opacity, 0.2f, 1f, v => s.Opacity = v, v => (int)Math.Round(v * 100) + " %", "How solid the panel is.");
         Slider("Across", s.X, 0.05f, 1f, v => s.X = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's right edge is, across the screen.");
         Slider("Down", s.Y, 0.05f, 1f, v => s.Y = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's bottom edge is, down the screen.");
+        Check("Preview the whole screen", "On: the preview is the whole screen, with the panel where it is and an outline for each HUD panel of the other Protogen plugins (faint: hidden right now; red: the suit panel covers it). Off: the panel alone, larger.",
+            wholeScreen, v => wholeScreen = v);
 
-        y += 0.01f;
+        y += 0.004f;
         Controls.Add(new MyGuiControlLabel(new Vector2(labelX, y), text: "PREVIEW (sample values)", textScale: 0.75f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER)
             { ColorMask = Gold });
         // why the panel is not on the screen in game right now (kept current in Draw)
@@ -235,13 +240,120 @@ internal sealed class SettingsScreen : MyGuiScreenBase
             var tl = MyGuiManager.GetScreenCoordinateFromNormalizedCoordinate(GetPosition() + new Vector2(-W / 2 + 0.04f, previewY));
             var sz = MyGuiManager.GetScreenSizeFromNormalizedSize(new Vector2(W - 0.08f, Math.Max(0.05f, previewBottom - previewY)));
             Plugin.PanelSize(Plugin.Settings.Style, out float pw, out float ph);
-            // as wide as the window allows, smaller when it would reach the buttons; centred
-            float k = Math.Min(sz.X / pw, sz.Y / ph);
-            float left = tl.X + (sz.X - pw * k) / 2;
-            Plugin.DrawAt(previewCanvas, left + pw * k, tl.Y + ph * k, k, sample);
+            if (wholeScreen) DrawScreen(tl, sz, pw, ph);
+            else
+            {
+                // as wide as the window allows, smaller when it would reach the buttons; centred
+                float k = Math.Min(sz.X / pw, sz.Y / ph);
+                float left = tl.X + (sz.X - pw * k) / 2;
+                Plugin.DrawAt(previewCanvas, left + pw * k, tl.Y + ph * k, k, sample);
+            }
         }
         catch (Exception e) { Plugin.LogThrottled("settings preview failed: " + e.Message); }
         return true;
+    }
+
+    /// <summary>
+    /// The whole screen, small: an outline for each HUD panel of the other plugins (HudAreasApi.cs; blue, faint while it
+    /// is hidden, red while the suit panel covers it) and the suit panel itself where it is.
+    /// </summary>
+    private static void DrawScreen(Vector2 tl, Vector2 sz, float pw, float ph)
+    {
+        var s = Plugin.Settings;
+        var full = MyGuiManager.GetFullscreenRectangle();
+        float aspect = full.Width > 0 && full.Height > 0 ? (float)full.Width / full.Height : 16f / 9;
+        float dw = Math.Min(sz.X, sz.Y * aspect), dh = dw / aspect;
+        float ox = (float)Math.Round(tl.X + (sz.X - dw) / 2), oy = (float)Math.Round(tl.Y);
+        float u = MyGuiManager.GetSafeFullscreenRectangle().Height / 1080f, line = Math.Max(1, (float)Math.Round(u));
+        // the suit panel on the small screen
+        float k = dh / 1000f * s.Scale, right = ox + dw * s.X, bottom = oy + dh * s.Y;
+        float mx = right - pw * k, my = bottom - ph * k, mw = pw * k, mh = ph * k;
+
+        var c = mapCanvas;
+        c.Begin();
+        c.Rect(ox, oy, dw, dh, new Col(0, 0, 0, 170));
+        Outline(c, ox, oy, dw, dh, line, new Col(255, 255, 255, 40));
+        // the middle of the screen (your crosshair)
+        var mid = new Col(255, 190, 90, 90);
+        c.Rect(ox + dw / 2 - 6 * u, oy + dh / 2 - line / 2, 12 * u, line, mid);
+        c.Rect(ox + dw / 2 - line / 2, oy + dh / 2 - 6 * u, line, 12 * u, mid);
+        // the game's own HUD parts (grey), then the other plugins' (blue): faint while hidden, dashed and unfilled for the
+        // ones that only come up for a while, red where the suit panel covers them (HudAreasApi.cs, HudAreasVanilla.cs)
+        var others = Plugin.HudAreas?.Others();
+        labels.Clear();
+        if (others != null)
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var o in others)
+                {
+                    bool game = o.Item1 == HudAreasVanilla.Owner;
+                    if (game != (pass == 0)) continue;
+                    // the parts of the game's HUD the panel takes the place of
+                    if (game && s.HideGameBars && (o.Item2 == "Suit status" || o.Item2 == "Gravity indicator")) continue;
+                    var r = o.Item3;
+                    // nothing, or (nearly) the whole screen: that one is only up when it covers the rest anyway
+                    if (!(r.Z > 0 && r.W > 0) || r.Z * r.W > 0.9f) continue;
+                    float x = ox + MathHelper.Clamp(r.X, 0, 1) * dw, yy = oy + MathHelper.Clamp(r.Y, 0, 1) * dh;
+                    float w = Math.Min(r.Z * dw, ox + dw - x), h = Math.Min(r.W * dh, oy + dh - yy);
+                    if (!(w >= 2 && h >= 2)) continue;
+                    bool shown = o.Item4, temp = o.Item6;
+                    // a temporary one counts while it is down too: it will come up there
+                    bool under = (shown || temp) && x < mx + mw && mx < x + w && yy < my + mh && my < yy + h;
+                    var fill = under ? new Col(220, 60, 50, 50) : game ? new Col(150, 150, 150, shown ? 40 : 20) : new Col(60, 140, 220, shown ? 45 : 22);
+                    var oc = under ? new Col(255, 110, 95, 220) : game ? new Col(185, 185, 185, shown ? 190 : 130) : new Col(110, 180, 255, shown ? 220 : 150);
+                    var tc = under ? new Col(255, 180, 170, 230) : game ? new Col(205, 205, 205, shown ? 230 : 175) : new Col(170, 210, 255, shown ? 240 : 185);
+                    if (!temp) c.Rect(x, yy, w, h, fill);
+                    Outline(c, x, yy, w, h, line, oc, temp ? 6 * u : 0);
+                    float px = Math.Max(8 * u, Math.Min(13 * u, h * 0.3f));
+                    int chars = Math.Max(4, (int)((w - 4 * u) / (px * 0.5f)));
+                    string label = (game ? "Game: " : (o.Item1 ?? "") + ": ") + (o.Item2 ?? "") + (shown ? "" : " (hidden)");
+                    if (label.Length > chars) label = label.Substring(0, chars - 2) + "..";
+                    // at the box's top left; at its bottom left if a label is there already; none if both are taken
+                    float lw = label.Length * px * 0.5f, lh = px * 1.15f;
+                    var at = new RectangleF(x + 3 * u, yy + 2 * u, lw, lh);
+                    if (Taken(at)) at.Y = yy + h - 2 * u - lh;
+                    if (Taken(at)) continue;
+                    labels.Add(at);
+                    c.Text(label, at.X, at.Y + px / 2, px, tc, ProtogenSuitHud.Align.Left);
+                }
+        var key = default(PanelKey);
+        c.End(ref key);
+        c.Replay();
+
+        // the panel may reach past the screen's edge: cut it there
+        VRageRender.MyRenderProxy.SpriteScissorPush(new Rectangle((int)ox, (int)oy, (int)Math.Ceiling(dw), (int)Math.Ceiling(dh)));
+        try { Plugin.DrawAt(previewCanvas, right, bottom, k, sample); }
+        finally { VRageRender.MyRenderProxy.SpriteScissorPop(); }
+    }
+
+    /// <summary>The labels placed in the whole-screen preview this frame.</summary>
+    private static readonly System.Collections.Generic.List<RectangleF> labels = new System.Collections.Generic.List<RectangleF>();
+
+    private static bool Taken(RectangleF r)
+    {
+        foreach (var l in labels)
+            if (r.X < l.X + l.Width && l.X < r.X + r.Width && r.Y < l.Y + l.Height && l.Y < r.Y + r.Height) return true;
+        return false;
+    }
+
+    /// <summary>A frame; with dash > 0 it is drawn in dashes of that length.</summary>
+    private static void Outline(GameCanvas c, float x, float y, float w, float h, float line, Col col, float dash = 0)
+    {
+        if (dash <= 0)
+        {
+            c.Rect(x, y, w, line, col); c.Rect(x, y + h - line, w, line, col);
+            c.Rect(x, y + line, line, h - 2 * line, col); c.Rect(x + w - line, y + line, line, h - 2 * line, col);
+            return;
+        }
+        for (float d = 0; d < w; d += dash * 2)
+        {
+            float len = Math.Min(dash, w - d);
+            c.Rect(x + d, y, len, line, col); c.Rect(x + d, y + h - line, len, line, col);
+        }
+        for (float d = 0; d < h; d += dash * 2)
+        {
+            float len = Math.Min(dash, h - d);
+            c.Rect(x, y + d, line, len, col); c.Rect(x + w - line, y + d, line, len, col);
+        }
     }
 
     private void Label(string text, string tip)

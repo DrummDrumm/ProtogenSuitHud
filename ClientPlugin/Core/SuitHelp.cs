@@ -1,4 +1,4 @@
-namespace ProtogenSuitHud;
+﻿namespace ProtogenSuitHud;
 
 /// <summary>The Help tab's text: a title and its lines (split on \n) per topic. Lines are kept short: the box doesn't wrap.</summary>
 public static class SuitHelp
@@ -108,6 +108,18 @@ public static class SuitHelp
             "comes back when the panel is hidden or turned off.\n" +
             "While an EMP scrambles the HUD the panel goes, and the\n" +
             "game's suit HUD is back with its scrambled readings." },
+        new[] { "Other plugins' panels",
+            "With \"Preview the whole screen\" on, the Settings tab's\n" +
+            "preview is the whole screen: the panel where it is, and an\n" +
+            "outline for each HUD panel of the other Protogen plugins\n" +
+            "that are loaded (blue) and each part of the game's own HUD\n" +
+            "(grey). Faint: hidden right now. Dashed: it only comes up\n" +
+            "for a while (a target or docking picture), shown where it\n" +
+            "will be. Red: the suit panel covers it.\n" +
+            "The game's suit plate and gravity dial are left out while\n" +
+            "\"Hide the game's suit HUD\" is on: the panel replaces them.\n" +
+            "The other plugins show this panel in their previews the\n" +
+            "same way." },
         new[] { "Settings file",
             "Saved in Storage\\ProtogenSuitHud.ini in the Space Engineers\n" +
             "user folder. Defaults (Settings tab) resets everything,\n" +

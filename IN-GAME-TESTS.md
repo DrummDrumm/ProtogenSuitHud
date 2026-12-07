@@ -51,3 +51,26 @@ The panel is now laid out only when something it shows changes, and the recorded
 
 - [x] With the panel lying over a Virtual Displays screen, cursor held: a click on a tab or a switch works the panel and the screen under it does nothing. Dragging and the wheel on the panel move and size the panel only.
 - [x] With the cursor off the panel, the Virtual Displays screen takes clicks and the wheel as before.
+
+## Other plugins' HUD panels in the preview (2026-12-07), partly checked in game 2026-12-07
+
+The plugin tells the other Protogen plugins where its panel is, and shows theirs in the settings' preview (HudAreasApi.cs, the same file in each plugin; they meet in a table shared by the plugins, so no world is needed).
+
+- [x] Settings tab, in a world, **Preview the whole screen** on: the preview is the screen, small, with the suit panel where it is on the HUD. The Across, Down and Size sliders move and size it there. (checked in game 2026-12-07 by the testing session; the Size slider was not tried)
+- [x] With Virtual Displays' HUD panels set up: each shows as a blue outline labelled "Virtual Displays: Panel n - app", faint with "(hidden)" while it is not drawn. (checked in game 2026-12-07 by the testing session)
+- [x] Move the suit panel over one of them: that outline turns red; it is blue again once they are apart. (checked in game 2026-12-07 by the testing session)
+- [ ] A temporary picture of another plugin (Camera Overlays' target view, Docking Assist's picture) shows dashed and unfilled where it will come up, also while it is down; it turns red when the suit panel is moved over that place. (2026-12-07: the Docking picture showed dashed and unfilled; red over it not tried)
+- [ ] The game's own HUD parts (toolbar, chat, ship status and so on) show in grey, labelled "Game: ...". With **Hide the game's suit HUD** on, the game's suit plate and gravity indicator are not shown; with it off they are. (2026-12-07: with the setting on, the two were left out; off not tried)
+- [ ] An area covering the whole screen (a full-screen camera view) is not shown.
+- [ ] **Preview the whole screen** off: the panel alone, large, as before.
+- [x] Virtual Displays' HUD tab preview shows "Suit HUD: Suit panel" where the panel is, faint while it is hidden (in a seat with **Only on foot** on). (checked in game 2026-12-07 by the testing session)
+- [ ] Leave the world and load another: both previews still show each other's panels. (2026-12-07: the panel came back after a reload; the settings were not reopened)
+- [x] From the main menu (Pulsar's Config button): the preview shows the suit panel and the other plugins' outlines (marked hidden where they need a world), and nothing fails. (checked in game 2026-12-07 by the testing session)
+
+
+## Fixes from the 2026-12-07 test, partly checked in game 2026-12-07
+
+- [x] Open the pause menu (Esc), then Pulsar's plugin list from it: the suit panel is not drawn over them. It is back when the menu closes. (pause menu checked in game 2026-12-07 by the testing session; Pulsar's list not reported)
+- [ ] The panel still shows while you type in chat, while the cursor key is held, and behind the plugin's own settings window. It is not drawn over the terminal or the G menu.
+- [x] Settings window: only the open tab's button is highlighted (Settings, Keys, Help). (checked in game 2026-12-07 by the testing session)
+- [ ] Whole-screen preview: labels of neighbouring outlines no longer lie over each other (the second goes to its box's bottom left, or is left out), and hidden outlines can be read, from the main menu too.

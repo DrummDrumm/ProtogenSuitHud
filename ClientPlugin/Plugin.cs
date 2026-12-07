@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using HarmonyLib;
@@ -57,6 +57,13 @@ public class Plugin : IPlugin
         }
         catch (Exception e) { Log("patching failed, the panel will not draw: " + e); }
         SharedCursor.Listen(Id, PanelMouse.Input);
+        try
+        {
+            hudAreas = new HudAreasApi("Suit HUD", MyAreas, "Suit HUD settings: Across, Down and Size, or hold the cursor key and drag it");
+            hudAreas.Load();
+            HudAreasVanilla.Load();        // the game's own HUD parts, unless another plugin already lists them
+        }
+        catch (Exception e) { Log("can't share the panel's place with the other plugins: " + e.Message); }
     }
 
     public void Update()
@@ -78,6 +85,29 @@ public class Plugin : IPlugin
             state = ch == null || ch.IsDead || ch.Closed ? null : SuitReader.Read(ch);
         }
         catch (Exception e) { state = null; nextRead = Now + 5; LogThrottled("update failed: " + e); }
+    }
+
+    private static HudAreasApi hudAreas;
+    private static readonly System.Collections.Generic.List<VRage.MyTuple<string, VRageMath.Vector4, bool>> areas =
+        new System.Collections.Generic.List<VRage.MyTuple<string, VRageMath.Vector4, bool>>(1);
+
+    /// <summary>Where the other plugins draw on the HUD (HudAreasApi.cs), for the settings' preview.</summary>
+    internal static HudAreasApi HudAreas => hudAreas;
+
+    /// <summary>The panel for the other plugins' previews: where it is on the display (fractions) and whether it is drawn now.</summary>
+    private static System.Collections.Generic.List<VRage.MyTuple<string, VRageMath.Vector4, bool>> MyAreas()
+    {
+        areas.Clear();
+        try
+        {
+            var screen = MyGuiManager.GetFullscreenRectangle();
+            if (screen.Width <= 0 || screen.Height <= 0) return areas;
+            var r = PanelRect();
+            areas.Add(VRage.MyTuple.Create("Suit panel", new VRageMath.Vector4((r.X - screen.X) / screen.Width, (r.Y - screen.Y) / screen.Height,
+                r.Width / screen.Width, r.Height / screen.Height), state != null && Showing));
+        }
+        catch { areas.Clear(); }
+        return areas;
     }
 
     /// <summary>The modifier keys held now, as SuitSettings flags.</summary>
@@ -246,12 +276,28 @@ public class Plugin : IPlugin
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static bool EmpActive() => MyHudEmpDistortion.IsActive;
 
+    /// <summary>
+    /// True while a menu or window is open over the game view (the pause menu, Pulsar's plugin list, the terminal): the
+    /// panel is not drawn then, it would lie over the menu's buttons. The game view itself, the shared mouse cursor, chat
+    /// and the plugin's own settings window (which shows the panel behind it) don't count.
+    /// </summary>
+    private static bool UnderMenu
+    {
+        get
+        {
+            var focus = MyScreenManager.GetScreenWithFocus();
+            if (focus == null || focus is MyGuiScreenGamePlay || focus is SettingsScreen) return false;
+            string name = focus.GetFriendlyName();
+            return name != SharedCursor.Name && name != "MyGuiScreenChat";
+        }
+    }
+
     /// <summary>Draws the panel (from the game screen's Draw).</summary>
     internal static void Draw()
     {
         var s = Settings;
         var st = state;
-        if (st == null || !Showing) return;
+        if (st == null || !Showing || UnderMenu) return;
         var screen = MyGuiManager.GetFullscreenRectangle();
         DrawAt(canvas, screen.X + screen.Width * s.X, screen.Y + screen.Height * s.Y, screen.Height / 1000f * s.Scale, st);
     }
@@ -299,6 +345,7 @@ public class Plugin : IPlugin
     public void Dispose()
     {
         SharedCursor.Unlisten(Id);
+        try { hudAreas?.Unload(); } catch { }
         TrueVelocity.Reset();
         try { harmony?.UnpatchAll(Id); } catch { }
     }
