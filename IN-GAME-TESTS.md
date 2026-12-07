@@ -29,4 +29,25 @@ Checked with the preview tool only, still to be run in game:
 ## Review fixes for the seat changes (2026-12-06), still to be run in game
 
 - [ ] Controlling a large turret from a cockpit, the dampeners mark follows the ship's dampeners (no red blink with them on). From a turret entered on foot there is no alert.
-- [ ] Leave a world for the main menu and load another: the speed in a seat is still the true speed.
+- [x] Leave a world for the main menu and load another: the speed in a seat is still the true speed. (checked in game 2026-12-06)
+
+## Recorded panel (2026-12-06), checked in game 2026-12-06
+
+The panel is now laid out only when something it shows changes, and the recorded sprites are replayed in between.
+
+- [x] Each style looks as before, on foot and in a seat, with and without its background.
+- [x] Readings still follow the suit at once: speed while moving, a switch flipped by its key or by a click.
+- [x] Blinks still run: a level under 10 % (and the cyan panel's static in its warning row), the red dampeners mark in a seat.
+- [x] Red drum: the gravity dial still turns smoothly as you look around.
+- [x] Cursor held: tabs and switches still highlight under it; dragging and the wheel move and size the panel smoothly.
+- [x] Settings window: the preview follows a change of style, background, opacity and tab.
+
+## Settings window rows (2026-12-06), checked in game 2026-12-06
+
+- [x] Settings tab: the Style and Tab lists and the four sliders no longer touch the rows beside them.
+- [x] The preview of every style ends above the Defaults and Close buttons (the taller styles are drawn smaller, centred).
+
+## Clicks over another plugin's screen (2026-12-06), checked in game 2026-12-06
+
+- [x] With the panel lying over a Virtual Displays screen, cursor held: a click on a tab or a switch works the panel and the screen under it does nothing. Dragging and the wheel on the panel move and size the panel only.
+- [x] With the cursor off the panel, the Virtual Displays screen takes clicks and the wheel as before.

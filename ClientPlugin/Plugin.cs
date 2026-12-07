@@ -256,20 +256,44 @@ public class Plugin : IPlugin
         DrawAt(canvas, screen.X + screen.Width * s.X, screen.Y + screen.Height * s.Y, screen.Height / 1000f * s.Scale, st);
     }
 
-    /// <summary>Draws the panel with its bottom right corner at (right, bottom).</summary>
+    /// <summary>
+    /// Draws the panel with its bottom right corner at (right, bottom). The panel is laid out (text measured, strings
+    /// built) only when something it is drawn from changed: the suit's readings (a new state ten times a second), the
+    /// settings, its place, the cursor's highlight, or a step of its blink. In between the recorded sprites are replayed.
+    /// </summary>
     internal static void DrawAt(GameCanvas c, float right, float bottom, float k, SuitState st)
     {
         var s = Settings;
-        try
+        double now = Now;
+        var key = new PanelKey
         {
-            if (s.Style == 5) StripPanel.Draw(c, right - StripPanel.W * k, bottom - StripPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, Now);
-            else if (s.Style == 4) ReticlePanel.Draw(c, right - ReticlePanel.W * k, bottom - ReticlePanel.H * k, k, st, s.Tab, s.Background, s.Opacity, Now);
-            else if (s.Style == 3) GaugePanel.Draw(c, right - GaugePanel.W * k, bottom - GaugePanel.H * k, k, st, s.Tab, s.Background, s.Opacity, Now);
-            else if (s.Style == 2) DeckPanel.Draw(c, right - DeckPanel.W * k, bottom - DeckPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, Now);
-            else if (s.Style == 1) RedPanel.Draw(c, right - RedPanel.W * k, bottom - RedPanel.H * k, k, st, s.Background, s.Opacity, Now);
-            else SuitPanel.Draw(c, right - SuitPanel.W * k, bottom - SuitPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, Now);
+            State = st, Style = s.Style, Tab = s.Tab, Background = s.Background, Opacity = s.Opacity, Right = right, Bottom = bottom, K = k,
+            HoverTab = SuitPanel.HoverTab, HoverSwitch = GaugePanel.HoverSwitch,
+            Blink = (long)Math.Floor(now / 0.48),
+            // the cyan panel's warning static has its own, faster step
+            Noise = s.Style == 0 ? (long)Math.Floor(now * 8) : 0,
+        };
+        // the red drum's gravity dial turns with you, between reads of the suit
+        if (s.Style == 1) { key.GravX = st.GravX; key.GravY = st.GravY; key.GravFill = st.GravFill; }
+        if (!c.Has(ref key))
+        {
+            c.Begin();
+            try { Layout(c, right, bottom, k, st, now); }
+            catch { c.Drop(); throw; }
+            c.End(ref key);
         }
-        finally { c.EndClips(); }
+        c.Replay();
+    }
+
+    private static void Layout(GameCanvas c, float right, float bottom, float k, SuitState st, double now)
+    {
+        var s = Settings;
+        if (s.Style == 5) StripPanel.Draw(c, right - StripPanel.W * k, bottom - StripPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, now);
+        else if (s.Style == 4) ReticlePanel.Draw(c, right - ReticlePanel.W * k, bottom - ReticlePanel.H * k, k, st, s.Tab, s.Background, s.Opacity, now);
+        else if (s.Style == 3) GaugePanel.Draw(c, right - GaugePanel.W * k, bottom - GaugePanel.H * k, k, st, s.Tab, s.Background, s.Opacity, now);
+        else if (s.Style == 2) DeckPanel.Draw(c, right - DeckPanel.W * k, bottom - DeckPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, now);
+        else if (s.Style == 1) RedPanel.Draw(c, right - RedPanel.W * k, bottom - RedPanel.H * k, k, st, s.Background, s.Opacity, now);
+        else SuitPanel.Draw(c, right - SuitPanel.W * k, bottom - SuitPanel.H * k, k, st, s.Tab, s.Background, s.Opacity, now);
     }
 
     public void Dispose()

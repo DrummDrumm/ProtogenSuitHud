@@ -15,7 +15,8 @@ namespace ProtogenSuitHud;
 /// </summary>
 internal sealed class SettingsScreen : MyGuiScreenBase
 {
-    private const float RowH = 0.036f, W = 0.52f, H = 0.96f, SliderW = 0.15f;
+    // a checkbox fits a row of RowH; a list or a slider is taller and gets TallRowH, or they overlap
+    private const float RowH = 0.036f, TallRowH = 0.045f, W = 0.52f, H = 0.96f, SliderW = 0.15f;
     private const float MinBack = 0.96f;
     private static SettingsScreen open;
     private static readonly GameCanvas previewCanvas = new GameCanvas();
@@ -33,7 +34,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
     private static readonly Vector4 Gold = new Vector4(1f, 0.75f, 0.35f, 1);
     /// <summary>The tab shown (kept while the game runs).</summary>
     private static int page;
-    private float y, labelX, controlX, previewY;
+    private float y, labelX, controlX, previewY, previewBottom;
     private MyGuiControlLabel status;
 
     public static bool IsOpen => open != null;
@@ -97,13 +98,14 @@ internal sealed class SettingsScreen : MyGuiScreenBase
 
     private void SettingsPage(SuitSettings s)
     {
+        previewBottom = H / 2 - 0.025f - 0.06f;
         Check("Suit HUD on", "Show the suit panel.", s.Enabled, v => s.Enabled = v);
         var styles = new MyGuiControlCombobox(new Vector2(controlX, y), new Vector2(SliderW + 0.06f, 0.04f),
             toolTip: "The panel's look. " + Plugin.KeyText(SuitSettings.KeyStyle) + " steps through them in game.", originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
         for (int i = 0; i < SuitSettings.Styles.Length; i++) styles.AddItem(i, SuitSettings.Styles[i], sort: false);
         styles.SelectItemByKey(s.Style, sendEvent: false);
         styles.ItemSelected += () => s.Style = (int)styles.GetSelectedKey();
-        Label("Style", null); Controls.Add(styles); y += RowH;
+        Label("Style", null); Controls.Add(styles); y += TallRowH;
         Check("Background", "The dark plate behind the panel. Off: the panel is drawn straight over the game view. " + Plugin.KeyText(SuitSettings.KeyBackground) + " switches it in game.",
             s.Background, v => s.Background = v);
         Check("Only on foot", "Hide the panel while you sit in a seat or cockpit.", s.OnFootOnly, v => s.OnFootOnly = v);
@@ -114,7 +116,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         for (int i = 0; i < SuitPanel.Tabs.Length; i++) if (SuitPanel.HasPage(i)) tabs.AddItem(i, SuitPanel.Tabs[i], sort: false);
         tabs.SelectItemByKey(s.Tab, sendEvent: false);
         tabs.ItemSelected += () => s.Tab = (int)tabs.GetSelectedKey();
-        Label("Tab", null); Controls.Add(tabs); y += RowH;
+        Label("Tab", null); Controls.Add(tabs); y += TallRowH;
         Slider("Size", s.Scale, 0.5f, 2f, v => s.Scale = v, v => (int)Math.Round(v * 100) + " %", "The panel's size.");
         Slider("Opacity", s.Opacity, 0.2f, 1f, v => s.Opacity = v, v => (int)Math.Round(v * 100) + " %", "How solid the panel is.");
         Slider("Across", s.X, 0.05f, 1f, v => s.X = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's right edge is, across the screen.");
@@ -231,10 +233,12 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         {
             previewCanvas.ArtFolder = System.IO.Path.Combine(VRage.FileSystem.MyFileSystem.UserDataPath ?? "", "Storage", Plugin.Id);
             var tl = MyGuiManager.GetScreenCoordinateFromNormalizedCoordinate(GetPosition() + new Vector2(-W / 2 + 0.04f, previewY));
-            var sz = MyGuiManager.GetScreenSizeFromNormalizedSize(new Vector2(W - 0.08f, 0));
+            var sz = MyGuiManager.GetScreenSizeFromNormalizedSize(new Vector2(W - 0.08f, Math.Max(0.05f, previewBottom - previewY)));
             Plugin.PanelSize(Plugin.Settings.Style, out float pw, out float ph);
-            float k = sz.X / pw;
-            Plugin.DrawAt(previewCanvas, tl.X + pw * k, tl.Y + ph * k, k, sample);
+            // as wide as the window allows, smaller when it would reach the buttons; centred
+            float k = Math.Min(sz.X / pw, sz.Y / ph);
+            float left = tl.X + (sz.X - pw * k) / 2;
+            Plugin.DrawAt(previewCanvas, left + pw * k, tl.Y + ph * k, k, sample);
         }
         catch (Exception e) { Plugin.LogThrottled("settings preview failed: " + e.Message); }
         return true;
@@ -264,6 +268,6 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         var v = new MyGuiControlLabel(new Vector2(controlX + SliderW + 0.01f, y), text: show(value), textScale: 0.75f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
         sl.ValueChanged += x => { v.Text = show(x.Value); try { set(x.Value); } catch (Exception e) { Plugin.LogThrottled("setting failed: " + e.Message); } };
         Controls.Add(sl); Controls.Add(v);
-        y += RowH;
+        y += TallRowH;
     }
 }

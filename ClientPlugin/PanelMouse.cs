@@ -13,7 +13,7 @@ namespace ProtogenSuitHud;
 internal static class PanelMouse
 {
     private const string Owner = "ProtogenSuitHud";
-    private static bool dragging, moved;
+    private static bool dragging, moved, over;
     private static Vector2 grab;
 
     public static bool Enabled => Plugin.Settings.CursorMods != 0 && Plugin.Showing;
@@ -43,11 +43,20 @@ internal static class PanelMouse
             int tab = s.Style == 1 ? -1 : Plugin.TabAt(mouse.X, mouse.Y), sw = s.Style == 1 ? -1 : Plugin.SwitchAt(mouse.X, mouse.Y);
             SuitPanel.HoverTab = tab;
             GaugePanel.HoverSwitch = sw;
-            if (tab < 0 && sw < 0 && !Plugin.PanelRect().Contains(mouse)) return;
+            if (tab < 0 && sw < 0 && !Plugin.PanelRect().Contains(mouse))
+            {
+                if (over) SharedCursor.Release(Owner);
+                over = false;
+                return;
+            }
+            // The panel is drawn over the other plugins' panels and screens, so a click on it is its own. The plugins
+            // answer the mouse in no set order and the first to claim a click has it: hold the claim for as long as
+            // the cursor is on the panel, and the one lying under it leaves the click alone.
+            over = SharedCursor.Claim(Owner);
 
             bool left = input.IsNewLeftMousePressed(), right = input.IsNewRightMousePressed();
             int wheel = input.DeltaMouseScrollWheelValue();
-            if ((!left && !right && wheel == 0) || !SharedCursor.Claim(Owner)) return;
+            if ((!left && !right && wheel == 0) || !over) return;
             if (wheel != 0)
             {
                 s.Scale += Math.Sign(wheel) * 0.05f;
@@ -79,8 +88,8 @@ internal static class PanelMouse
     public static void Idle()
     {
         if (dragging && moved) Plugin.SaveSettings();
-        if (dragging) SharedCursor.Release(Owner);
-        dragging = moved = false;
+        if (dragging || over) SharedCursor.Release(Owner);
+        dragging = moved = over = false;
         SuitPanel.HoverTab = -1;
         GaugePanel.HoverSwitch = -1;
     }
