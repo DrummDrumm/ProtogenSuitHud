@@ -25,3 +25,8 @@ Checked with the preview tool only, still to be run in game:
 - [x] In a seat the game's "Dampeners OFF" warning is gone and the panel's dampeners icon follows the ship's dampeners.
 - [x] The lone "O" (left over from SDX2's H2O icon) is gone, on foot and in a seat; the ship's own H2O label stays.
 - [x] In a seat with the ship's dampeners off, the panel's dampeners mark blinks red in every style (amber in the red drum); it is normal again with them on, and on foot.
+
+## Review fixes for the seat changes (2026-12-06), still to be run in game
+
+- [ ] Controlling a large turret from a cockpit, the dampeners mark follows the ship's dampeners (no red blink with them on). From a turret entered on foot there is no alert.
+- [ ] Leave a world for the main menu and load another: the speed in a seat is still the true speed.

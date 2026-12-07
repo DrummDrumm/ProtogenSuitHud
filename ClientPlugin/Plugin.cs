@@ -63,7 +63,7 @@ public class Plugin : IPlugin
     {
         try
         {
-            if (MySession.Static == null) { state = null; return; }
+            if (MySession.Static == null) { state = null; TrueVelocity.Reset(); return; }
             CheckHotkeys();
             if (!SharedCursor.Offer(PanelMouse.Enabled)) PanelMouse.Idle();
             if (Now < nextRead)
@@ -275,6 +275,7 @@ public class Plugin : IPlugin
     public void Dispose()
     {
         SharedCursor.Unlisten(Id);
+        TrueVelocity.Reset();
         try { harmony?.UnpatchAll(Id); } catch { }
     }
 
@@ -375,11 +376,11 @@ internal static class GameSuitBarsPatch
     }
 
     // also by what an element shows: the key hints of the suit's switches and of the HUD cycle, and the suit's state
-    // icons, whatever stats they hang on. The last of each list is the dampeners': on foot only.
+    // icons, whatever stats they hang on. The last of each list is the dampeners'.
     private static readonly string[] HintKeys = { "HELMET", "THRUSTS", "BROADCASTING", "HEADLIGHTS", "TOGGLE_HUD", "DAMPING" };
     private static readonly string[] StateIcons = { "Flashlight", "PlayerHelmet", "Jetpack", "Magboots", "PlayerBroadcasting", "Dampeners" };
 
-    /// <summary>0: not the suit's; 1: the suit's; 2: the suit's on foot only (dampeners).</summary>
+    /// <summary>0: not the suit's; 1: the suit's; 2: the dampeners' (the suit's on foot, the ship's in a seat: hidden in both).</summary>
     private static int SuitLook(MyObjectBuilder_StatVisualStyle st, bool plain)
     {
         if (st is MyObjectBuilder_TextStatVisualStyle ts && ts.Text != null)
@@ -398,7 +399,7 @@ internal static class GameSuitBarsPatch
         return 0;
     }
 
-    private static bool IsSuit(string id, bool foot)
+    private static bool IsSuit(string id)
     {
         if (NotSuit.Contains(id)) return false;
         if (id == Dampeners) return true;      // in a seat the panel shows the ship's
@@ -452,7 +453,7 @@ internal static class GameSuitBarsPatch
             for (int i = 0; i < n; i++)
             {
                 bool suit = stats[i].Count > 0;
-                foreach (var id in stats[i]) if (!IsSuit(id, foot)) { suit = false; if (foot) others.Add(id); }
+                foreach (var id in stats[i]) if (!IsSuit(id)) { suit = false; if (foot) others.Add(id); }
                 if (look[i] != 0) suit = true;
                 suits[i] = suit;
             }

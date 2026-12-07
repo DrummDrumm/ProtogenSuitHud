@@ -94,8 +94,15 @@ internal static class SuitReader
             {
                 // in a seat: the ship's true speed, and the ship's dampeners
                 s.Speed = (float)TrueVelocity.Of(grid).Length();
-                s.Dampeners = controlled.EnabledDamping;
-                s.DampAlert = !s.Dampeners;
+                // a turret has no dampeners of its own: as the game's HUD does, look at what you controlled before it
+                if (controlled is Sandbox.Game.Weapons.MyLargeTurretBase turret && turret.PreviousControlledEntity != null)
+                    controlled = turret.PreviousControlledEntity;
+                // only a ship controller has the ship's dampeners; anything else keeps the suit's, and raises no alert
+                if (controlled is Sandbox.Game.Entities.MyShipController)
+                {
+                    s.Dampeners = controlled.EnabledDamping;
+                    s.DampAlert = !s.Dampeners;
+                }
             }
             else if (top?.Physics != null) s.Speed = top.Physics.LinearVelocity.Length();
         }
@@ -139,6 +146,14 @@ internal static class TrueVelocity
         Hook();
         try { if (getVelocity != null) return getVelocity(grid); } catch { }
         return grid.Physics?.LinearVelocity ?? VRageMath.Vector3D.Zero;
+    }
+
+    /// <summary>Lets go of the world and of the mod's delegate. Called while no world is loaded.</summary>
+    public static void Reset()
+    {
+        if (session == null && utilities == null && getVelocity == null) return;
+        try { utilities?.UnregisterMessageHandler(Channel, OnMessage); } catch { }
+        session = null; utilities = null; getVelocity = null;
     }
 
     /// <summary>Asks Flip and Burn for its API once per world (a new world drops the old one's).</summary>
