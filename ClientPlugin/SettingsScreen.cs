@@ -20,8 +20,13 @@ internal sealed class SettingsScreen : MyGuiScreenBase
     private const float MinBack = 0.96f;
     private static SettingsScreen open;
     private static readonly GameCanvas previewCanvas = new GameCanvas(), mapCanvas = new GameCanvas();
-    /// <summary>The preview shows the whole screen, with the other plugins' HUD panels (kept while the game runs).</summary>
-    private static bool wholeScreen = true;
+    /// <summary>The preview's screen and the panel in it, as last drawn (pixels), for the mouse.</summary>
+    private static RectangleF box, panelBox;
+    /// <summary>What the mouse holds in the preview: 0 nothing, 1 the panel (moving it), 2 its corner (sizing it).</summary>
+    private int grab;
+    /// <summary>Moving: the mouse from the panel's bottom right corner. Sizing: the panel's top left corner, which stays.</summary>
+    private Vector2 grabAt;
+    private MyGuiControlSlider sizeSlider, acrossSlider, downSlider;
     private static readonly SuitState sample = new SuitState
     {
         Oxygen = 0.03f, Fuel = 0.89f, Power = 0.26f, Health = 0.72f, Water = true, Helmet = true, Jetpack = true, Dampeners = true,
@@ -68,6 +73,8 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         base.RecreateControls(constructor);
         var s = Plugin.Settings;
         status = null;
+        sizeSlider = acrossSlider = downSlider = null;
+        grab = 0;
         var caption = AddCaption("Protogen Systems Suit HUD");
         float top = caption.Position.Y + caption.Size.Y / 2 + 0.02f;
         labelX = -W / 2 + 0.04f; controlX = 0.0f;
@@ -120,15 +127,13 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         tabs.SelectItemByKey(s.Tab, sendEvent: false);
         tabs.ItemSelected += () => s.Tab = (int)tabs.GetSelectedKey();
         Label("Tab", null); Controls.Add(tabs); y += TallRowH;
-        Slider("Size", s.Scale, 0.5f, 2f, v => s.Scale = v, v => (int)Math.Round(v * 100) + " %", "The panel's size.");
+        sizeSlider = Slider("Size", s.Scale, SuitSettings.MinScale, SuitSettings.MaxScale, v => s.Scale = v, v => (int)Math.Round(v * 100) + " %", "The panel's size. Or drag the panel's corner in the preview.");
         Slider("Opacity", s.Opacity, 0.2f, 1f, v => s.Opacity = v, v => (int)Math.Round(v * 100) + " %", "How solid the panel is.");
-        Slider("Across", s.X, 0.05f, 1f, v => s.X = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's right edge is, across the screen.");
-        Slider("Down", s.Y, 0.05f, 1f, v => s.Y = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's bottom edge is, down the screen.");
-        Check("Preview the whole screen", "On: the preview is the whole screen, with the panel where it is and an outline for each HUD panel of the other Protogen plugins (faint: hidden right now; red: the suit panel covers it). Off: the panel alone, larger.",
-            wholeScreen, v => wholeScreen = v);
+        acrossSlider = Slider("Across", s.X, SuitSettings.MinPlace, 1f, v => s.X = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's right edge is, across the screen. Or drag the panel in the preview.");
+        downSlider = Slider("Down", s.Y, SuitSettings.MinPlace, 1f, v => s.Y = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's bottom edge is, down the screen. Or drag the panel in the preview.");
 
-        y += 0.004f;
-        Controls.Add(new MyGuiControlLabel(new Vector2(labelX, y), text: "PREVIEW (sample values)", textScale: 0.75f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER)
+        y += 0.01f;
+        Controls.Add(new MyGuiControlLabel(new Vector2(labelX, y), text: "PREVIEW (drag it, or its corner)", textScale: 0.75f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER)
             { ColorMask = Gold });
         // why the panel is not on the screen in game right now (kept current in Draw)
         status = new MyGuiControlLabel(new Vector2(W / 2 - 0.04f, y), text: "", textScale: 0.7f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_CENTER);
@@ -176,6 +181,13 @@ internal sealed class SettingsScreen : MyGuiScreenBase
             try { if (SharedCursor.Capture(VRage.Input.MyInput.Static)) { binding = false; RecreateControls(false); } }
             catch (Exception e) { binding = false; Plugin.LogThrottled("key capture failed: " + e.Message); }
             return;
+        }
+        if (page == 0)
+        {
+            bool held = false;
+            try { held = PreviewMouse(); }
+            catch (Exception e) { grab = 0; Plugin.LogThrottled("preview mouse failed: " + e.Message); }
+            if (held) return;
         }
         if (capture < 0 || page != KeysTab) { base.HandleInput(receivedFocusInThisUpdate); return; }
         var input = VRage.Input.MyInput.Static;
@@ -240,14 +252,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
             var tl = MyGuiManager.GetScreenCoordinateFromNormalizedCoordinate(GetPosition() + new Vector2(-W / 2 + 0.04f, previewY));
             var sz = MyGuiManager.GetScreenSizeFromNormalizedSize(new Vector2(W - 0.08f, Math.Max(0.05f, previewBottom - previewY)));
             Plugin.PanelSize(Plugin.Settings.Style, out float pw, out float ph);
-            if (wholeScreen) DrawScreen(tl, sz, pw, ph);
-            else
-            {
-                // as wide as the window allows, smaller when it would reach the buttons; centred
-                float k = Math.Min(sz.X / pw, sz.Y / ph);
-                float left = tl.X + (sz.X - pw * k) / 2;
-                Plugin.DrawAt(previewCanvas, left + pw * k, tl.Y + ph * k, k, sample);
-            }
+            DrawScreen(tl, sz, pw, ph, grab);
         }
         catch (Exception e) { Plugin.LogThrottled("settings preview failed: " + e.Message); }
         return true;
@@ -257,7 +262,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
     /// The whole screen, small: an outline for each HUD panel of the other plugins (HudAreasApi.cs; blue, faint while it
     /// is hidden, red while the suit panel covers it) and the suit panel itself where it is.
     /// </summary>
-    private static void DrawScreen(Vector2 tl, Vector2 sz, float pw, float ph)
+    private static void DrawScreen(Vector2 tl, Vector2 sz, float pw, float ph, int held)
     {
         var s = Plugin.Settings;
         var full = MyGuiManager.GetFullscreenRectangle();
@@ -279,6 +284,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         c.Rect(ox + dw / 2 - line / 2, oy + dh / 2 - 6 * u, line, 12 * u, mid);
         // the game's own HUD parts (grey), then the other plugins' (blue): faint while hidden, dashed and unfilled for the
         // ones that only come up for a while, red where the suit panel covers them (HudAreasApi.cs, HudAreasVanilla.cs)
+        // Others() asks the plugins only a few times a second and gives the same list in between
         var others = Plugin.HudAreas?.Others();
         labels.Clear();
         if (others != null)
@@ -321,8 +327,79 @@ internal sealed class SettingsScreen : MyGuiScreenBase
 
         // the panel may reach past the screen's edge: cut it there
         VRageRender.MyRenderProxy.SpriteScissorPush(new Rectangle((int)ox, (int)oy, (int)Math.Ceiling(dw), (int)Math.Ceiling(dh)));
-        try { Plugin.DrawAt(previewCanvas, right, bottom, k, sample); }
+        try
+        {
+            Plugin.DrawAt(previewCanvas, right, bottom, k, sample);
+            // what the mouse takes hold of: a thin frame round the panel and a corner to size it by
+            var grip = new Col(255, 191, 90, held != 0 ? 255 : 170);
+            float hs = Handle(u);
+            c.Begin();
+            Outline(c, mx, my, mw, mh, line, new Col(255, 191, 90, held != 0 ? 200 : 70));
+            c.Rect(right - hs, bottom - hs, hs, hs, grip);
+            c.End(ref key);
+            c.Replay();
+        }
         finally { VRageRender.MyRenderProxy.SpriteScissorPop(); }
+        box = new RectangleF(ox, oy, dw, dh);
+        panelBox = new RectangleF(mx, my, mw, mh);
+    }
+
+    /// <summary>The side of the corner the panel is sized by, in pixels.</summary>
+    private static float Handle(float u) => Math.Max(8f, 10 * u);
+
+    /// <summary>
+    /// The mouse on the preview: drag the panel to move it, drag its bottom right corner to size it (its top left corner
+    /// stays). The sliders follow. True while the mouse holds the panel, so nothing else gets the click.
+    /// </summary>
+    private bool PreviewMouse()
+    {
+        var input = VRage.Input.MyInput.Static;
+        if (input == null || box.Width <= 0 || box.Height <= 0) { grab = 0; return false; }
+        var s = Plugin.Settings;
+        var p = MyGuiManager.GetScreenCoordinateFromNormalizedCoordinate(MyGuiManager.MouseCursorPosition);
+        if (grab == 0)
+        {
+            if (!input.IsNewLeftMousePressed()) return false;
+            if (p.X < box.X || p.Y < box.Y || p.X > box.X + box.Width || p.Y > box.Y + box.Height) return false;
+            float right = panelBox.X + panelBox.Width, bottom = panelBox.Y + panelBox.Height;
+            float hs = Handle(MyGuiManager.GetSafeFullscreenRectangle().Height / 1080f) + 2;
+            if (p.X >= right - hs && p.X <= right + 2 && p.Y >= bottom - hs && p.Y <= bottom + 2) { grab = 2; grabAt = new Vector2(panelBox.X, panelBox.Y); }
+            else if (p.X >= panelBox.X && p.X <= right && p.Y >= panelBox.Y && p.Y <= bottom) { grab = 1; grabAt = p - new Vector2(right, bottom); }
+            else return false;
+            return true;
+        }
+        if (!input.IsLeftMousePressed()) { grab = 0; Plugin.SaveSettings(); return true; }
+        Plugin.PanelSize(s.Style, out float pw, out float ph);
+        float unit = box.Height / 1000f;         // a panel unit in the preview at size 100 %
+        if (grab == 2)
+        {
+            s.Scale = MathHelper.Clamp(Math.Max((p.X - grabAt.X) / (pw * unit), (p.Y - grabAt.Y) / (ph * unit)), SuitSettings.MinScale, SuitSettings.MaxScale);
+            s.X = MathHelper.Clamp((grabAt.X + pw * unit * s.Scale - box.X) / box.Width, SuitSettings.MinPlace, 1f);
+            s.Y = MathHelper.Clamp((grabAt.Y + ph * unit * s.Scale - box.Y) / box.Height, SuitSettings.MinPlace, 1f);
+        }
+        else
+        {
+            s.X = MathHelper.Clamp((p.X - grabAt.X - box.X) / box.Width, SuitSettings.MinPlace, 1f);
+            s.Y = MathHelper.Clamp((p.Y - grabAt.Y - box.Y) / box.Height, SuitSettings.MinPlace, 1f);
+        }
+        ShowPlace();
+        return true;
+    }
+
+    /// <summary>Puts the Size, Across and Down sliders at the settings' values (after a drag, here or from another plugin).</summary>
+    private void ShowPlace()
+    {
+        var s = Plugin.Settings;
+        float scale = s.Scale, x = s.X, yy = s.Y;       // a slider writes its value back as it is set
+        if (sizeSlider != null) sizeSlider.Value = scale;
+        if (acrossSlider != null) acrossSlider.Value = x;
+        if (downSlider != null) downSlider.Value = yy;
+    }
+
+    /// <summary>Another plugin moved the panel: the open window's sliders follow.</summary>
+    public static void Refresh()
+    {
+        try { if (open != null && page == 0 && open.grab == 0) open.ShowPlace(); } catch { }
     }
 
     /// <summary>The labels placed in the whole-screen preview this frame.</summary>
@@ -372,7 +449,7 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         y += RowH;
     }
 
-    private void Slider(string text, float value, float min, float max, Action<float> set, Func<float, string> show, string tip = null)
+    private MyGuiControlSlider Slider(string text, float value, float min, float max, Action<float> set, Func<float, string> show, string tip = null)
     {
         Label(text, tip);
         var sl = new MyGuiControlSlider(new Vector2(controlX, y), min, max, SliderW, value, toolTip: tip, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
@@ -381,5 +458,6 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         sl.ValueChanged += x => { v.Text = show(x.Value); try { set(x.Value); } catch (Exception e) { Plugin.LogThrottled("setting failed: " + e.Message); } };
         Controls.Add(sl); Controls.Add(v);
         y += TallRowH;
+        return sl;
     }
 }

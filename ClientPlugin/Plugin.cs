@@ -59,7 +59,7 @@ public class Plugin : IPlugin
         SharedCursor.Listen(Id, PanelMouse.Input);
         try
         {
-            hudAreas = new HudAreasApi("Suit HUD", MyAreas, "Suit HUD settings: Across, Down and Size, or hold the cursor key and drag it");
+            hudAreas = new HudAreasApi("Suit HUD", MyAreas, "Suit HUD settings: drag it in the preview, or hold the cursor key and drag it", null, MoveArea);
             hudAreas.Load();
             HudAreasVanilla.Load();        // the game's own HUD parts, unless another plugin already lists them
         }
@@ -70,6 +70,7 @@ public class Plugin : IPlugin
     {
         try
         {
+            if (saveMoveAt > 0 && Now >= saveMoveAt) { saveMoveAt = 0; SaveSettings(); }
             if (MySession.Static == null) { state = null; TrueVelocity.Reset(); return; }
             CheckHotkeys();
             if (!SharedCursor.Offer(PanelMouse.Enabled)) PanelMouse.Idle();
@@ -94,6 +95,30 @@ public class Plugin : IPlugin
     /// <summary>Where the other plugins draw on the HUD (HudAreasApi.cs), for the settings' preview.</summary>
     internal static HudAreasApi HudAreas => hudAreas;
 
+    private const string AreaName = "Suit panel";
+    /// <summary>When to save a move another plugin made (0: nothing to save).</summary>
+    private static double saveMoveAt;
+
+    /// <summary>
+    /// Another plugin (Virtual Displays' HUD tab, where the whole HUD is laid out) puts the panel at a rectangle, fractions
+    /// of the display. The panel keeps its shape: the size comes from the rectangle's height, within the Size slider's
+    /// limits, and its top left corner is put where asked. Saved once the dragging stops.
+    /// </summary>
+    private static void MoveArea(string name, VRageMath.Vector4 r)
+    {
+        if (name != AreaName || float.IsNaN(r.X + r.Y + r.Z + r.W) || !(r.Z > 0 && r.W > 0)) return;
+        var screen = MyGuiManager.GetFullscreenRectangle();
+        if (screen.Width <= 0 || screen.Height <= 0) return;
+        var s = Settings;
+        PanelSize(s.Style, out float pw, out float ph);
+        float scale = VRageMath.MathHelper.Clamp(r.W * 1000f / ph, SuitSettings.MinScale, SuitSettings.MaxScale);
+        s.Scale = scale;
+        s.X = VRageMath.MathHelper.Clamp(r.X + pw * scale / 1000f * screen.Height / screen.Width, SuitSettings.MinPlace, 1f);
+        s.Y = VRageMath.MathHelper.Clamp(r.Y + ph * scale / 1000f, SuitSettings.MinPlace, 1f);
+        saveMoveAt = Now + 0.5;
+        SettingsScreen.Refresh();
+    }
+
     /// <summary>The panel for the other plugins' previews: where it is on the display (fractions) and whether it is drawn now.</summary>
     private static System.Collections.Generic.List<VRage.MyTuple<string, VRageMath.Vector4, bool>> MyAreas()
     {
@@ -103,7 +128,7 @@ public class Plugin : IPlugin
             var screen = MyGuiManager.GetFullscreenRectangle();
             if (screen.Width <= 0 || screen.Height <= 0) return areas;
             var r = PanelRect();
-            areas.Add(VRage.MyTuple.Create("Suit panel", new VRageMath.Vector4((r.X - screen.X) / screen.Width, (r.Y - screen.Y) / screen.Height,
+            areas.Add(VRage.MyTuple.Create(AreaName, new VRageMath.Vector4((r.X - screen.X) / screen.Width, (r.Y - screen.Y) / screen.Height,
                 r.Width / screen.Width, r.Height / screen.Height), state != null && Showing));
         }
         catch { areas.Clear(); }

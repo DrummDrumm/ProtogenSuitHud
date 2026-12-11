@@ -74,3 +74,20 @@ The plugin tells the other Protogen plugins where its panel is, and shows theirs
 - [ ] The panel still shows while you type in chat, while the cursor key is held, and behind the plugin's own settings window. It is not drawn over the terminal or the G menu.
 - [x] Settings window: only the open tab's button is highlighted (Settings, Keys, Help). (checked in game 2026-12-07 by the testing session)
 - [ ] Whole-screen preview: labels of neighbouring outlines no longer lie over each other (the second goes to its box's bottom left, or is left out), and hidden outlines can be read, from the main menu too.
+
+## Preview sampling (2026-12-07, from the hub review), still to be run in game
+
+The other areas are now asked for four times a second instead of every frame (inside the shared HudAreasApi.cs, so in every plugin's preview).
+
+- [ ] The outlines still show and follow a change (another plugin's panel switched on or off, **Hide the game's suit HUD** ticked) within a moment; the suit panel itself still follows the sliders at once.
+
+## Preview: always the whole screen, drag and size (2026-12-08), still to be run in game
+
+The **Preview the whole screen** setting is gone: the preview is always the whole screen, with the panel as it looks. The checks above that mention the setting being off no longer apply.
+
+- [ ] Settings tab: drag the panel in the preview. It follows the mouse, stays on the small screen, and the Across and Down sliders follow. The panel on the HUD is there after closing, and after a restart.
+- [ ] Drag the amber corner at the panel's bottom right: the panel grows and shrinks with its top left corner staying put, between 50 % and 200 %, and the Size slider follows.
+- [ ] A click on the preview outside the panel does nothing; the sliders, lists and buttons still work as before.
+- [ ] The preview heading and the status line at its right ("In game: ...") don't run into each other, also with the longest status (in a seat with **Only on foot** on).
+- [ ] Virtual Displays' HUD tab: drag and resize "Suit HUD: Suit panel" there. The suit panel on the HUD moves and sizes with it, keeps its shape, and is still there after a restart.
+- [ ] With Suit HUD's settings open on another monitor or after reopening: its sliders show the place Virtual Displays gave it.

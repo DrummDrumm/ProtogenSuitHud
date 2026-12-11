@@ -108,18 +108,20 @@ public static class SuitHelp
             "comes back when the panel is hidden or turned off.\n" +
             "While an EMP scrambles the HUD the panel goes, and the\n" +
             "game's suit HUD is back with its scrambled readings." },
-        new[] { "Other plugins' panels",
-            "With \"Preview the whole screen\" on, the Settings tab's\n" +
-            "preview is the whole screen: the panel where it is, and an\n" +
-            "outline for each HUD panel of the other Protogen plugins\n" +
-            "that are loaded (blue) and each part of the game's own HUD\n" +
-            "(grey). Faint: hidden right now. Dashed: it only comes up\n" +
-            "for a while (a target or docking picture), shown where it\n" +
-            "will be. Red: the suit panel covers it.\n" +
+        new[] { "The preview",
+            "The Settings tab's preview is the whole screen, small, with\n" +
+            "the panel as it looks, where it is on the HUD (sample values).\n" +
+            "Drag the panel to move it. Drag the corner at its bottom\n" +
+            "right to size it. The Size, Across and Down sliders follow.\n" +
+            "Outlines: the HUD panels of the other Protogen plugins that\n" +
+            "are loaded (blue) and the parts of the game's own HUD (grey).\n" +
+            "Faint: hidden right now. Dashed: it only comes up for a\n" +
+            "while (a target or docking picture), shown where it will be.\n" +
+            "Red: the suit panel covers it.\n" +
             "The game's suit plate and gravity dial are left out while\n" +
             "\"Hide the game's suit HUD\" is on: the panel replaces them.\n" +
-            "The other plugins show this panel in their previews the\n" +
-            "same way." },
+            "The other plugins show this panel as an outline in their\n" +
+            "previews, and Virtual Displays' HUD tab can move and size it." },
         new[] { "Settings file",
             "Saved in Storage\\ProtogenSuitHud.ini in the Space Engineers\n" +
             "user folder. Defaults (Settings tab) resets everything,\n" +
