@@ -85,9 +85,18 @@ The other areas are now asked for four times a second instead of every frame (in
 
 The **Preview the whole screen** setting is gone: the preview is always the whole screen, with the panel as it looks. The checks above that mention the setting being off no longer apply.
 
-- [ ] Settings tab: drag the panel in the preview. It follows the mouse, stays on the small screen, and the Across and Down sliders follow. The panel on the HUD is there after closing, and after a restart.
-- [ ] Drag the amber corner at the panel's bottom right: the panel grows and shrinks with its top left corner staying put, between 50 % and 200 %, and the Size slider follows.
+- [x] Settings tab: drag the panel in the preview. It follows the mouse, stays on the small screen, and the Across and Down sliders follow. The panel on the HUD is there after closing, and after a restart. (checked in game 2026-12-10)
+- [x] Drag the amber corner at the panel's bottom right: the panel grows and shrinks with its top left corner staying put, between 50 % and 200 %, and the Size slider follows. (checked in game 2026-12-10)
 - [ ] A click on the preview outside the panel does nothing; the sliders, lists and buttons still work as before.
-- [ ] The preview heading and the status line at its right ("In game: ...") don't run into each other, also with the longest status (in a seat with **Only on foot** on).
+- [x] The preview heading and the status line don't run into each other (the status line is now under the heading; seen in the second 2026-12-10 recording with the long reason).
 - [ ] Virtual Displays' HUD tab: drag and resize "Suit HUD: Suit panel" there. The suit panel on the HUD moves and sizes with it, keeps its shape, and is still there after a restart.
 - [ ] With Suit HUD's settings open on another monitor or after reopening: its sliders show the place Virtual Displays gave it.
+
+## From the 2026-12-10 recording
+
+Seen in the recording (in a seat, cyan panel at the bottom left): the preview is the whole screen with the panel in it and the other plugins' and the game's outlines; the heading and the status line stay apart; the panel is not drawn under Pulsar's plugin list or Virtual Displays' settings; Virtual Displays' HUD tab moves the suit panel's outline.
+
+- [x] Settings window: nothing looks picked when a tab opens (not the first key's button on the Keys tab, not Close on Help, not the "Suit HUD on" box). (seen in the second 2026-12-10 recording, all three tabs)
+
+- A large dashed outline flashes in the preview's background for about half a second now and then (seen once in the first 2026-12-10 recording). It was another plugin's temporary area, reported only briefly; fixed in Camera Overlays (2026-12-10), nothing to change here.
+- [x] The status line ("In game: ...") is on its own line under the preview heading and no longer runs into it, also with a long reason ("hidden, the game's HUD is hidden or minimal"). (seen in the second 2026-12-10 recording)

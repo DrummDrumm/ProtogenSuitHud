@@ -104,6 +104,9 @@ internal sealed class SettingsScreen : MyGuiScreenBase
                 onButtonClick: b => { capture = -1; s.ResetKeys(); SharedCursor.Binding = SharedCursor.Default; RecreateControls(false); }));
         Controls.Add(new MyGuiControlButton(new Vector2(page != HelpTab ? 0.1f : 0f, bottom), text: new StringBuilder("Close"),
             originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM, onButtonClick: b => CloseScreen()));
+        // the game gives the first control the keyboard focus on a screen's first update, and a focused button or box is
+        // drawn as if picked (the first key's button on the Keys tab, Close on Help): say that update is done
+        FirstUpdateServed = true;
     }
 
     private void SettingsPage(SuitSettings s)
@@ -132,13 +135,15 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         acrossSlider = Slider("Across", s.X, SuitSettings.MinPlace, 1f, v => s.X = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's right edge is, across the screen. Or drag the panel in the preview.");
         downSlider = Slider("Down", s.Y, SuitSettings.MinPlace, 1f, v => s.Y = v, v => (int)Math.Round(v * 100) + " %", "Where the panel's bottom edge is, down the screen. Or drag the panel in the preview.");
 
-        y += 0.01f;
+        y += 0.004f;
         Controls.Add(new MyGuiControlLabel(new Vector2(labelX, y), text: "PREVIEW (drag it, or its corner)", textScale: 0.75f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER)
             { ColorMask = Gold });
         // why the panel is not on the screen in game right now (kept current in Draw)
-        status = new MyGuiControlLabel(new Vector2(W / 2 - 0.04f, y), text: "", textScale: 0.7f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_CENTER);
+        // on a line of its own: beside the heading the longer reasons ran into it
+        y += 0.022f;
+        status = new MyGuiControlLabel(new Vector2(labelX, y), text: "", textScale: 0.7f, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
         Controls.Add(status);
-        previewY = y + 0.025f;
+        previewY = y + 0.02f;
 
     }
 
