@@ -100,3 +100,11 @@ Seen in the recording (in a seat, cyan panel at the bottom left): the preview is
 
 - A large dashed outline flashes in the preview's background for about half a second now and then (seen once in the first 2026-12-10 recording). It was another plugin's temporary area, reported only briefly; fixed in Camera Overlays (2026-12-10), nothing to change here.
 - [x] The status line ("In game: ...") is on its own line under the preview heading and no longer runs into it, also with a long reason ("hidden, the game's HUD is hidden or minimal"). (seen in the second 2026-12-10 recording)
+
+## Star Map mod's full-screen map (2026-12-11), still to be run in game
+
+The panel listens for the Star Map mod's "full-screen map is open" mod message (channel 40718001) and is not drawn while it is open.
+
+- [ ] In a world with the Star Map mod: open its full-screen map. The suit panel goes; it is back within a moment of closing the map.
+- [ ] With the map open, Suit HUD's settings status line reads "In game: hidden, the Star Map mod's full-screen map is open".
+- [ ] In a world without that mod the panel shows as before.

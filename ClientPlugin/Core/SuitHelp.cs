@@ -107,7 +107,9 @@ public static class SuitHelp
             "The toolbar, inventory bar and build hints stay. Everything\n" +
             "comes back when the panel is hidden or turned off.\n" +
             "While an EMP scrambles the HUD the panel goes, and the\n" +
-            "game's suit HUD is back with its scrambled readings." },
+            "game's suit HUD is back with its scrambled readings.\n" +
+            "The panel also goes while the Star Map mod's full-screen\n" +
+            "map is open." },
         new[] { "The preview",
             "The Settings tab's preview is the whole screen, small, with\n" +
             "the panel as it looks, where it is on the HUD (sample values).\n" +

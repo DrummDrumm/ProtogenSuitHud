@@ -274,6 +274,7 @@ public class Plugin : IPlugin
             if (state == null) return "you have no living character";
             if (MyHud.CutsceneHud) return "a cutscene is playing";
             if (EmpScramble) return "an EMP is scrambling the HUD";
+            if (StarMapSignal.MapOpen) return "the Star Map mod's full-screen map is open";
             if (s.HideWithGameHud && (!MyHud.IsVisible || MyHud.MinimalHud || MyHud.IsHudMinimal)) return "the game's HUD is hidden or minimal";
             if (s.OnFootOnly && !(MySession.Static.ControlledEntity is MyCharacter)) return "you are in a seat and \"Only on foot\" is on";
             return null;
@@ -371,7 +372,10 @@ public class Plugin : IPlugin
     {
         SharedCursor.Unlisten(Id);
         try { hudAreas?.Unload(); } catch { }
+        // a move from another plugin's layout view is saved half a second later, from Update: don't lose one made just before the game closes
+        if (saveMoveAt > 0) { saveMoveAt = 0; try { SaveSettings(); } catch { } }
         TrueVelocity.Reset();
+        StarMapSignal.Unlisten();
         try { harmony?.UnpatchAll(Id); } catch { }
     }
 

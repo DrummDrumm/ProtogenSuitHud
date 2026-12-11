@@ -17,9 +17,9 @@ public sealed class SuitSettings
     public bool HideWithGameHud = true;
     /// <summary>Leave out the game's own suit bars while the panel shows.</summary>
     public bool HideGameBars = true;
-    /// <summary>1 = the mock-up's size (about 31 % of the screen's width at 16:9).</summary>
     /// <summary>The limits of the panel's size and of its place (the Size, Across and Down sliders).</summary>
     public const float MinScale = 0.5f, MaxScale = 2f, MinPlace = 0.05f;
+    /// <summary>1 = the mock-up's size (about 31 % of the screen's width at 16:9).</summary>
     public float Scale = 1f;
     public float Opacity = 1f;
     /// <summary>Where the panel's bottom right corner sits, as a part of the screen (0 to 1).</summary>
