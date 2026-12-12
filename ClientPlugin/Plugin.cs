@@ -346,8 +346,10 @@ public class Plugin : IPlugin
         {
             var focus = MyScreenManager.GetScreenWithFocus();
             if (focus == null || focus is MyGuiScreenGamePlay || focus is SettingsScreen) return false;
-            string name = focus.GetFriendlyName();
-            return name != SharedCursor.Name && name != "MyGuiScreenChat";
+            // chat by its name, so a plugin's own chat window counts too (the game's is "MyGuiScreenChat", the
+            // Better Side Chat plugin's is "Better Side Chat")
+            string name = focus.GetFriendlyName() ?? "";
+            return name != SharedCursor.Name && name.IndexOf("chat", StringComparison.OrdinalIgnoreCase) < 0;
         }
     }
 

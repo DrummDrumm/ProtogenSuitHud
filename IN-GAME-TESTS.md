@@ -105,7 +105,7 @@ Seen in the recording (in a seat, cyan panel at the bottom left): the preview is
 
 The Star Map mod is still in development and not released, so these need the local mod pack. With the 3D Star Map plugin instead, no signal is used: its full map is a game screen and the panel is not drawn under it.
 
-- [ ] With the 3D Star Map plugin: open its full-screen map. The suit panel is not drawn over it and the game's suit bars don't come back; both are as before when the map closes.
+- [x] With the 3D Star Map plugin: open its full-screen map. The suit panel is not drawn over it and the game's suit bars don't come back; both are as before when the map closes. (the panel hid under the map, passed in game 2026-12-12, reported by the testing session; the game's suit bars were not reported on)
 
 The panel listens for the Star Map mod's "full-screen map is open" mod message (channel 40718001) and is not drawn while it is open.
 
@@ -121,3 +121,12 @@ The three Harmony patches are now applied at the plugin's first Update instead o
 - [ ] The panel still draws, the game's suit HUD and gravity indicator are still hidden with "Hide the game's suit HUD" on.
 - [ ] No "patching failed" line from ProtogenSuitHud in the game log.
 - [ ] With Drydock loaded as well: its grey backdrop applies.
+
+## From the 2026-12-12 test run (Pulsar, SDX2 map mod test world)
+
+Passed: the panel draws on foot and seated with the patches applied at the first Update; no "patching failed" line in the log; Drydock's grey and white backdrops apply; the Star Map mod's full-screen map hides the panel and it is back about 2.5 s after closing (the status-line text was not checked).
+
+Failed: with the Better Side Chat plugin, opening chat hid the panel until chat closed. The panel only knew the game's own chat window by name. Fixed: any focused window whose name contains "chat" no longer counts as a menu.
+
+- [x] With Better Side Chat: open chat (Enter). The suit panel stays while you type and after chat closes. (passed in game 2026-12-12, reported by the testing session)
+- [ ] Without it (the game's own chat): the same.
