@@ -130,3 +130,9 @@ Failed: with the Better Side Chat plugin, opening chat hid the panel until chat 
 
 - [x] With Better Side Chat: open chat (Enter). The suit panel stays while you type and after chat closes. (passed in game 2026-12-12, reported by the testing session)
 - [ ] Without it (the game's own chat): the same.
+
+## Chat match by name ending (2026-12-12, hub review note)
+
+- [x] With Better Side Chat: the panel stays while chat is open. (2026-12-12, Interim, seated; the log names the window "Better Side Chat")
+- [ ] With the game's own chat: the panel stays while chat is open. (not run: Better Side Chat replaces the game's chat in the current profile)
+- [x] With Chat Filter or Resizable Chat: the panel is not drawn while that plugin's settings window is open in a world. (2026-12-12, both checked, opened from the pause menu's plugin list)
