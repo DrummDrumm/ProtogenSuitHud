@@ -4,7 +4,9 @@ using Sandbox.ModAPI;
 namespace ProtogenSuitHud;
 
 /// <summary>
-/// Whether the Protogen Star Map mod has its full-screen map open. The mod says so with a mod message (true on
+/// Whether the Protogen Star Map mod has its full-screen map open. That mod is still in development and not released;
+/// until it is, nothing sends this. (The 3D Star Map plugin needs none of this: its full map is a game screen, and the
+/// panel is not drawn under any screen that takes the focus, see Plugin.UnderMenu.) The mod says so with a mod message (true on
 /// opening and twice a second while open, false on closing); two seconds without one counts as closed, so a world
 /// that unloads with the map open does not leave this plugin's panels hidden. Without the mod nothing is ever heard
 /// and this is always false.
@@ -28,7 +30,10 @@ internal static class StarMapSignal
                     u.RegisterMessageHandler(Channel, Heard); // kept for the life of the game: the list is never cleared
                     listening = true;
                 }
-                return openAt != 0 && DateTime.UtcNow.Ticks - openAt < 2 * TimeSpan.TicksPerSecond;
+                if (openAt == 0) return false;
+                // a clock that does not go back, so a stale "open" can't look fresh
+                long age = System.Diagnostics.Stopwatch.GetTimestamp() - openAt;
+                return age >= 0 && age < 2 * System.Diagnostics.Stopwatch.Frequency;
             }
             catch { return false; }
         }
@@ -44,6 +49,6 @@ internal static class StarMapSignal
 
     private static void Heard(object message)
     {
-        openAt = message is bool open && open ? DateTime.UtcNow.Ticks : 0;
+        openAt = message is bool open && open ? Math.Max(1, System.Diagnostics.Stopwatch.GetTimestamp()) : 0;
     }
 }

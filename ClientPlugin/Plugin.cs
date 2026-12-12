@@ -50,12 +50,7 @@ public class Plugin : IPlugin
             artReady = true;
         }
         catch (Exception e) { Log("can't write the panel's pictures, nothing will draw: " + e.Message); }
-        try
-        {
-            harmony = new Harmony(Id);
-            harmony.PatchAll(typeof(Plugin).Assembly);
-        }
-        catch (Exception e) { Log("patching failed, the panel will not draw: " + e); }
+        // the patches go on at the first Update, see Patch()
         SharedCursor.Listen(Id, PanelMouse.Input);
         try
         {
@@ -66,8 +61,27 @@ public class Plugin : IPlugin
         catch (Exception e) { Log("can't share the panel's place with the other plugins: " + e.Message); }
     }
 
+    // All three patches are on methods the game draws with every frame. Patching one makes Harmony compile it at once,
+    // and on .NET 10 the JIT then copies the small game methods it calls into it. A plugin whose Init runs after this
+    // one and patches such a small method (a skybox or backdrop changer does) would find its patch never runs in that
+    // copy. So the patches go on at the first Update, when every plugin's Init has run and their patched methods are
+    // already marked as not to be copied in.
+    private void Patch()
+    {
+        patched = true;
+        try
+        {
+            harmony = new Harmony(Id);
+            harmony.PatchAll(typeof(Plugin).Assembly);
+        }
+        catch (Exception e) { Log("patching failed, the panel will not draw: " + e); }
+    }
+
+    private bool patched;
+
     public void Update()
     {
+        if (!patched) Patch();
         try
         {
             if (saveMoveAt > 0 && Now >= saveMoveAt) { saveMoveAt = 0; SaveSettings(); }
@@ -274,10 +288,28 @@ public class Plugin : IPlugin
             if (state == null) return "you have no living character";
             if (MyHud.CutsceneHud) return "a cutscene is playing";
             if (EmpScramble) return "an EMP is scrambling the HUD";
-            if (StarMapSignal.MapOpen) return "the Star Map mod's full-screen map is open";
             if (s.HideWithGameHud && (!MyHud.IsVisible || MyHud.MinimalHud || MyHud.IsHudMinimal)) return "the game's HUD is hidden or minimal";
             if (s.OnFootOnly && !(MySession.Static.ControlledEntity is MyCharacter)) return "you are in a seat and \"Only on foot\" is on";
+            // last, so this reason means the panel would show but for the map (see HidingGameBars)
+            if (StarMapSignal.MapOpen) return MapReason;
             return null;
+        }
+    }
+
+    // the Star Map mod is still in development and not released; nothing sends its signal until it is
+    private const string MapReason = "the Star Map mod's full-screen map is open";
+
+    /// <summary>
+    /// The game's suit bars and gravity dial are left out: while the panel shows, and also while it is only away for
+    /// the Star Map mod's full-screen map, so they don't come back over that map.
+    /// </summary>
+    internal static bool HidingGameBars
+    {
+        get
+        {
+            if (!Settings.HideGameBars) return false;
+            var why = HiddenReason;
+            return why == null || ReferenceEquals(why, MapReason);
         }
     }
 
@@ -303,7 +335,8 @@ public class Plugin : IPlugin
     private static bool EmpActive() => MyHudEmpDistortion.IsActive;
 
     /// <summary>
-    /// True while a menu or window is open over the game view (the pause menu, Pulsar's plugin list, the terminal): the
+    /// True while a menu or window is open over the game view (the pause menu, Pulsar's plugin list, the terminal, the
+    /// 3D Star Map plugin's full-screen map): the
     /// panel is not drawn then, it would lie over the menu's buttons. The game view itself, the shared mouse cursor, chat
     /// and the plugin's own settings window (which shows the panel behind it) don't count.
     /// </summary>
@@ -455,7 +488,7 @@ internal static class GameSuitBarsPatch
         __state = null;
         try
         {
-            if (___m_bindings == null || !Plugin.Settings.HideGameBars || !Plugin.Showing) return true;
+            if (___m_bindings == null || !Plugin.HidingGameBars) return true;
             var plan = plans.GetValue(___m_bindings, Build)[Plugin.OnFoot ? 1 : 0];
             if (plan.All.Length != ___m_bindings.Count) return true;      // the block changed: leave it be
             if (plan.HideAll) return false;
@@ -593,7 +626,7 @@ internal static class GameGravityDialPatch
 {
     private static bool Prefix()
     {
-        try { return !(Plugin.Settings.HideGameBars && Plugin.Showing); }
+        try { return !Plugin.HidingGameBars; }
         catch { return true; }
     }
 }

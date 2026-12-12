@@ -103,8 +103,21 @@ Seen in the recording (in a seat, cyan panel at the bottom left): the preview is
 
 ## Star Map mod's full-screen map (2026-12-11), still to be run in game
 
+The Star Map mod is still in development and not released, so these need the local mod pack. With the 3D Star Map plugin instead, no signal is used: its full map is a game screen and the panel is not drawn under it.
+
+- [ ] With the 3D Star Map plugin: open its full-screen map. The suit panel is not drawn over it and the game's suit bars don't come back; both are as before when the map closes.
+
 The panel listens for the Star Map mod's "full-screen map is open" mod message (channel 40718001) and is not drawn while it is open.
 
 - [ ] In a world with the Star Map mod: open its full-screen map. The suit panel goes; it is back within a moment of closing the map.
 - [ ] With the map open, Suit HUD's settings status line reads "In game: hidden, the Star Map mod's full-screen map is open".
 - [ ] In a world without that mod the panel shows as before.
+- [ ] With the map open and "Hide the game's suit HUD" on, the game's suit bars and gravity dial do not come back over the map.
+
+## Patches applied at the first Update (2026-12-11), still to be run in game
+
+The three Harmony patches are now applied at the plugin's first Update instead of in Init, so a plugin that loads later and patches a small per-frame game method (Drydock's grey backdrop, skybox changers) is not skipped on .NET 10.
+
+- [ ] The panel still draws, the game's suit HUD and gravity indicator are still hidden with "Hide the game's suit HUD" on.
+- [ ] No "patching failed" line from ProtogenSuitHud in the game log.
+- [ ] With Drydock loaded as well: its grey backdrop applies.

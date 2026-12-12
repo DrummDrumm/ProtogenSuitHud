@@ -22,9 +22,10 @@ Found a bug? Report it at https://github.com/DrummDrumm/ProtogenSuitHud/issues.
 
 ## Use
 - The panel sits in the bottom right corner while you walk or fly the suit. Untick **Only on foot** in the settings to keep it in a seat or cockpit; the speed is then the ship's.
-- If the panel is missing, open the settings: the line under the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character, an EMP, the Star Map mod's full-screen map open).
+- If the panel is missing, open the settings: the line under the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character, an EMP, the Star Map mod's full-screen map open). Under a menu or another full-screen window it is not drawn either.
 - While an EMP scrambles the HUD (your suit, or the grid you sit on, is disrupted), the panel goes and the game's own suit HUD is back with its scrambled readings. The panel returns when the EMP wears off.
-- While the Protogen Star Map mod's full-screen map is open, the panel is not drawn; it is back when the map closes.
+- Under the Protogen Systems 3D Star Map plugin's full-screen map the panel is not drawn, as under any menu, and the game's own suit HUD stays hidden with it; the panel is back when the map closes. The plugin's pinned map, map window and destination view show as outlines in the settings preview.
+- The same goes for the full-screen map of the Protogen Star Map mod. That mod is still in development and not released; until it is, this does nothing.
 - **Background** on: a dark plate behind the panel. Off: the panel is drawn straight over the game view.
 - A level under 10 % turns its row yellow, and a warning blinks in its bar.
 - On SDX2 the propellant row reads **H2O** (the suit's Water gas). Elsewhere it reads **H2**.
