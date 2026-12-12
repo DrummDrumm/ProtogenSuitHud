@@ -151,6 +151,21 @@ dotnet build Preview/Preview.csproj -c Release; Preview\bin\Release\net48\SuitHu
 
 The preview uses the Bahnschrift font. The game draws the text in its own font.
 
+## Changes
+
+### 0.2.0
+- In a seat: true speed with Flip and Burn, the ship's dampeners (a turret reads the ship it sits on).
+- The panel is laid out only when what it shows changes; in between the recorded sprites are replayed.
+- Settings: the preview is the whole screen, small. Drag the panel to move it, drag its corner to size it. Other plugins' HUD panels and the game's HUD parts show as outlines. A status line under the preview heading says whether the panel is drawn in game, and why not.
+- The panel is not drawn under a menu or another full-screen window (pause menu, plugin list, terminal, the 3D Star Map plugin's full map). Chat, also a chat plugin's window, doesn't count.
+- The panel is not drawn under the Star Map mod's full-screen map (that mod is still in development and not released).
+- A click on the panel no longer goes to another plugin's screen under it.
+- The patches are applied at the plugin's first update, so plugins that load later and patch small game methods keep working on .NET 10.
+- A move made from another plugin's layout view is saved, also when the game closes right after.
+
+### 0.1.0
+- First release.
+
 ## Disclaimer
 
 Protogen Systems is an unofficial fan project. I made these plugins for my own personal use on the Sigma Draconis
