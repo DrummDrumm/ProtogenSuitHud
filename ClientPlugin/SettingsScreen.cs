@@ -95,15 +95,21 @@ internal sealed class SettingsScreen : MyGuiScreenBase
         else SettingsPage(s);
 
         if (page == 0)
-            Controls.Add(new MyGuiControlButton(new Vector2(-0.1f, bottom), text: new StringBuilder("Defaults"),
+            Controls.Add(new MyGuiControlButton(new Vector2(-0.16f, bottom), text: new StringBuilder("Defaults"),
                 toolTip: "Reset every setting here (the keys too).", originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM,
-                onButtonClick: b => { Plugin.ResetSettings(); RecreateControls(false); }));
+                onButtonClick: b => { Plugin.ResetSettings(); RecreateControls(false); })
+                { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(0.15f, 0.042f) });
         if (page == KeysTab)
-            Controls.Add(new MyGuiControlButton(new Vector2(-0.1f, bottom), text: new StringBuilder("Default keys"),
+            Controls.Add(new MyGuiControlButton(new Vector2(-0.16f, bottom), text: new StringBuilder("Default keys"),
                 toolTip: "Put every key here back.", originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM,
-                onButtonClick: b => { capture = -1; s.ResetKeys(); SharedCursor.Binding = SharedCursor.Default; RecreateControls(false); }));
-        Controls.Add(new MyGuiControlButton(new Vector2(page != HelpTab ? 0.1f : 0f, bottom), text: new StringBuilder("Close"),
-            originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM, onButtonClick: b => CloseScreen()));
+                onButtonClick: b => { capture = -1; s.ResetKeys(); SharedCursor.Binding = SharedCursor.Default; RecreateControls(false); })
+                { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(0.15f, 0.042f) });
+        Controls.Add(new MyGuiControlButton(new Vector2(page != HelpTab ? 0f : -0.08f, bottom), text: new StringBuilder("Close"),
+            originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM, onButtonClick: b => CloseScreen())
+            { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(0.15f, 0.042f) });
+        Controls.Add(new MyGuiControlButton(new Vector2(page != HelpTab ? 0.16f : 0.08f, bottom), text: new StringBuilder("Discord"), toolTip: DiscordLink.Tip,
+            originAlign: MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM, onButtonClick: b => DiscordLink.Open())
+            { VisualStyle = MyGuiControlButtonStyleEnum.Rectangular, Size = new Vector2(0.15f, 0.042f) });
         // the game gives the first control the keyboard focus on a screen's first update, and a focused button or box is
         // drawn as if picked (the first key's button on the Keys tab, Close on Help): say that update is done
         FirstUpdateServed = true;

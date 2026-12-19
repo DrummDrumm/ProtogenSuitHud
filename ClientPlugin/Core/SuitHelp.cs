@@ -131,5 +131,10 @@ public static class SuitHelp
             "Saved in Storage\\ProtogenSuitHud.ini in the Space Engineers\n" +
             "user folder. Defaults (Settings tab) resets everything,\n" +
             "the keys too." },
+        new[] { "Bugs, questions and requests",
+            "Join the Protogen Systems Discord with the button below,\n" +
+            "or at discord.gg/7385kKGj8T. For a bug, say what you were\n" +
+            "doing and what happened. A screenshot or your game log\n" +
+            "helps; check the log for personal details first." },
     };
 }
