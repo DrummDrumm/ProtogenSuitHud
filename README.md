@@ -25,10 +25,9 @@ add a screenshot or your game log if you can (check the log for personal details
 
 ## Use
 - The panel sits in the bottom right corner while you walk or fly the suit. Untick **Only on foot** in the settings to keep it in a seat or cockpit; the speed is then the ship's.
-- If the panel is missing, open the settings: the line under the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character, an EMP, the Star Map mod's full-screen map open). Under a menu or another full-screen window it is not drawn either.
+- If the panel is missing, open the settings: the line under the preview heading says why it is hidden (in a seat, the game's HUD hidden or minimal, turned off, no living character, an EMP). Under a menu or another full-screen window it is not drawn either.
 - While an EMP scrambles the HUD (your suit, or the grid you sit on, is disrupted), the panel goes and the game's own suit HUD is back with its scrambled readings. The panel returns when the EMP wears off.
 - Under the Protogen Systems 3D Star Map plugin's full-screen map the panel is not drawn, as under any menu, and the game's own suit HUD stays hidden with it; the panel is back when the map closes. The plugin's pinned map, map window and destination view show as outlines in the settings preview.
-- The same goes for the full-screen map of the Protogen Star Map mod. That mod is still in development and not released; until it is, this does nothing.
 - **Background** on: a dark plate behind the panel. Off: the panel is drawn straight over the game view.
 - A level under 10 % turns its row yellow, and a warning blinks in its bar.
 - On SDX2 the propellant row reads **H2O** (the suit's Water gas). Elsewhere it reads **H2**.
@@ -161,7 +160,6 @@ The preview uses the Bahnschrift font. The game draws the text in its own font.
 - The panel is laid out only when what it shows changes; in between the recorded sprites are replayed.
 - Settings: the preview is the whole screen, small. Drag the panel to move it, drag its corner to size it. Other plugins' HUD panels and the game's HUD parts show as outlines. A status line under the preview heading says whether the panel is drawn in game, and why not.
 - The panel is not drawn under a menu or another full-screen window (pause menu, plugin list, terminal, the 3D Star Map plugin's full map). Chat, also a chat plugin's window, doesn't count.
-- The panel is not drawn under the Star Map mod's full-screen map (that mod is still in development and not released).
 - A click on the panel no longer goes to another plugin's screen under it.
 - The patches are applied at the plugin's first update, so plugins that load later and patch small game methods keep working on .NET 10.
 - A move made from another plugin's layout view is saved, also when the game closes right after.
