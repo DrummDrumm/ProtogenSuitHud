@@ -109,10 +109,8 @@ public static class SuitHelp
             "While an EMP scrambles the HUD the panel goes, and the\n" +
             "game's suit HUD is back with its scrambled readings.\n" +
             "Under the 3D Star Map plugin's full-screen map the panel\n" +
-            "is not drawn, as under any menu. The same goes for the\n" +
-            "Star Map mod's full-screen map (that mod is still in\n" +
-            "development and not released). The game's suit HUD stays\n" +
-            "away under both." },
+            "is not drawn, as under any menu, and the game's suit HUD\n" +
+            "stays away with it." },
         new[] { "The preview",
             "The Settings tab's preview is the whole screen, small, with\n" +
             "the panel as it looks, where it is on the HUD (sample values).\n" +
