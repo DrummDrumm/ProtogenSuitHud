@@ -5,8 +5,8 @@ A Space Engineers client plugin (Pulsar). It draws a suit readout panel on the H
 - **Red drum:** two red wings either side of a tall oxygen drum, with a propellant / power counter, a health bar, a notice and state lamps.
 - **Systems panel (columns):** a header bar, a tall coloured column for each reading, tab buttons down the right and the state icons along the foot.
 - **Gauge panel (red frame):** switches you can click, a big speed readout, a green status line, thin bars and a ring gauge.
-- **Lock reticle (Protogen):** four ring gauges round the speed, in the System Map's Protogen colours, with click switches and a readings panel.
-- **Route strip (Belter):** a low, wide strip in the System Map's Belter colours, with block bars and click switches.
+- **Lock reticle (Protogen):** four ring gauges round the speed, in the 3D Star Map's Protogen colours, with click switches and a readings panel.
+- **Route strip (Belter):** a low, wide strip in the 3D Star Map's Belter colours, with block bars and click switches.
 
 ![The panel with its background](docs/panel-low-background.png)
 ![The panel without its background](docs/panel-low-transparent.png)
@@ -16,7 +16,8 @@ A Space Engineers client plugin (Pulsar). It draws a suit readout panel on the H
 Made for the Sigma Draconis Expanse 2 server, and it works on any world. See [IN-GAME-TESTS.md](IN-GAME-TESTS.md) for what has and has not been checked in game.
 
 ## Install
-Enable **Protogen Systems Suit HUD** in Pulsar's plugin list once it is on the PluginHub. Until then, build it yourself: see [Build / deploy](#build--deploy).
+Pulsar → Plugins → **Protogen Systems Suit HUD** → enable, restart the game. For a local build, run
+`Deploy-LocalDev.ps1` (with the game closed), then enable it under Pulsar's local plugins.
 
 **Bugs, questions and feature requests:** join the [Protogen Systems Discord](https://discord.gg/7385kKGj8T), or open an
 [issue on GitHub](https://github.com/DrummDrumm/ProtogenSuitHud/issues). For a bug, say what you were doing and what happened, and

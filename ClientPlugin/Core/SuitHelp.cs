@@ -76,7 +76,7 @@ public static class SuitHelp
             "Ring: propellant; health on MED, oxygen on ENVIRO, suit\n" +
             "power on COM." },
         new[] { "Style: Lock reticle (Protogen)",
-            "In the System Map's Protogen colours.\n" +
+            "In the 3D Star Map's Protogen colours.\n" +
             "Rings, outside in: oxygen, propellant, suit power, health,\n" +
             "round your speed. A critical ring turns red, and the dashed\n" +
             "outer ring blinks red.\n" +
@@ -85,7 +85,7 @@ public static class SuitHelp
             "temperature and antenna range, then the notice.\n" +
             "Tabs: the buttons along the foot." },
         new[] { "Style: Route strip (Belter)",
-            "Low and wide, in the System Map's Belter colours.\n" +
+            "Low and wide, in the 3D Star Map's Belter colours.\n" +
             "Tabs: the words on the header. The notice is at its right.\n" +
             "Left: speed, gravity, air outside, temperature, antenna.\n" +
             "Middle: the tab's readings as block bars.\n" +
